@@ -7,6 +7,7 @@ import com.pubtracker.repository.VisitRepository
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -297,6 +298,45 @@ class VisitServiceTest {
         assertEquals(listOf(3, 4), setup.visits.getUnvisitedPubs(2).map { it.id })
         setup.visits.createVisit(Visit(2, 1, 4))
         assertTrue(setup.visits.getUnvisitedPubs(1).isEmpty())
+    }
+
+    @Test
+    fun getVisitsWithMinRatingShouldFilterAndSortByRating() {
+        val setup = createSetup()
+        setup.users.createUser(1, "Alice")
+        setup.pubs.createPub(3, "The Reg", "Waterford")
+        val day = LocalDate.of(2026, 12, 1)
+        val one = Visit(1, 1, 3, day, 1)
+        val fiveA = Visit(2, 1, 3, day, 5)
+        val three = Visit(3, 1, 3, day, 3)
+        val fiveB = Visit(4, 1, 3, day, 5)
+        val unrated = Visit(5, 1, 3)
+        listOf(one, fiveA, three, fiveB, unrated).forEach { setup.visits.createVisit(it) }
+
+        assertEquals(listOf(fiveA, fiveB, three, one), setup.visits.getVisitsWithMinRating(1))
+        assertEquals(listOf(fiveA, fiveB, three), setup.visits.getVisitsWithMinRating(3))
+        assertEquals(listOf(fiveA, fiveB), setup.visits.getVisitsWithMinRating(5))
+    }
+
+    @Test
+    fun getVisitsWithMinRatingShouldReturnEmptyListWhenNothingMatches() {
+        val setup = createSetup()
+        assertTrue(setup.visits.getVisitsWithMinRating(1).isEmpty())
+
+        setup.users.createUser(1, "Alice")
+        setup.pubs.createPub(3, "The Reg", "Waterford")
+        setup.visits.createVisit(Visit(1, 1, 3, LocalDate.of(2026, 12, 1), 4))
+        setup.visits.createVisit(Visit(2, 1, 3))
+
+        assertTrue(setup.visits.getVisitsWithMinRating(5).isEmpty())
+    }
+
+    @Test
+    fun getVisitsWithMinRatingShouldRejectRatingsOutsideOneToFive() {
+        val setup = createSetup()
+
+        assertFailsWith<IllegalArgumentException> { setup.visits.getVisitsWithMinRating(0) }
+        assertFailsWith<IllegalArgumentException> { setup.visits.getVisitsWithMinRating(6) }
     }
 
     @Test

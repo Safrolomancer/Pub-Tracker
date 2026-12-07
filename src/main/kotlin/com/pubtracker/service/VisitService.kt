@@ -31,7 +31,7 @@ class VisitService(
     private fun validateVisit(visit: Visit): ChangeResult? {
         return when {
             visit.id <= 0 || visit.userId <= 0 || visit.pubId <= 0 -> ChangeResult.INVALID_ID
-            visit.rating != null && visit.rating !in 1..5 -> ChangeResult.INVALID_RATING
+            visit.rating != null && visit.rating !in RATINGS -> ChangeResult.INVALID_RATING
             userService.getUserById(visit.userId) == null -> ChangeResult.USER_NOT_FOUND
             pubService.getPubById(visit.pubId) == null -> ChangeResult.PUB_NOT_FOUND
             else -> null
@@ -81,6 +81,17 @@ class VisitService(
         }
     }
 
+    /**
+     * Rated visits with a rating of at least [minRating], highest rating first (ties by visit id).
+     * Unrated visits are left out. [minRating] must be in [RATINGS].
+     */
+    fun getVisitsWithMinRating(minRating: Int): List<Visit> {
+        require(minRating in RATINGS) { "Minimum rating must be in $RATINGS" }
+        return getAllVisits()
+            .filter { visit -> visit.rating != null && visit.rating >= minRating }
+            .sortedWith(compareByDescending<Visit> { it.rating }.thenBy { it.id })
+    }
+
     /** Pubs the user has never visited, sorted by id. Callers check that the user exists first. */
     fun getUnvisitedPubs(userId: Int): List<Pub> {
         val visitedPubIds = getVisitsByUserId(userId).map(Visit::pubId).toSet()
@@ -99,5 +110,10 @@ class VisitService(
         }
 
         return repository.delete(id)
+    }
+
+    companion object {
+        /** The ratings a visit can have. */
+        val RATINGS = 1..5
     }
 }
