@@ -197,11 +197,11 @@ class ConsoleUITest {
             "1", "1\n30\nTully's\nDublin", "1\n10\nThe Reg\nWaterford", "1\n20\nGeoff's\nWaterford", "0",
             "2", "1\n3\nRory", "1\n2\nBob", "1\n1\nAlice", "0",
             "3",
-            "1\n1\n2\n20",
-            "1\n2\n2\n20",
-            "1\n3\n1\n30",
-            "1\n4\n1\n30",
-            "1\n5\n3\n10",
+            addVisit(1, 2, 20),
+            addVisit(2, 2, 20),
+            addVisit(3, 1, 30),
+            addVisit(4, 1, 30),
+            addVisit(5, 3, 10),
             "0",
             "4", "1", "2", "3\n1", "4\n1", "0", "0"
         )
@@ -222,7 +222,7 @@ class ConsoleUITest {
             "1", "1\n10\nThe Reg\nWaterford", "0",
             "2", "1\n1\nAlice", "0",
             "4", "1", "2", "3\n99", "4\n99", "3\n1", "4\n1", "0",
-            "3", "1\n1\n1\n10", "0",
+            "3", addVisit(1, 1, 10), "0",
             "4", "4\n1", "0", "0"
         )
 
