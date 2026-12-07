@@ -16,6 +16,7 @@ internal class ReportsMenu(
             2. Most active users
             3. Visits for a user
             4. Pubs a user has not visited
+            5. Visits with minimum rating
             0. Back to main menu
         """.trimIndent()
 
@@ -25,6 +26,7 @@ internal class ReportsMenu(
                 "2" -> showMostActiveUsers()
                 "3" -> listVisitsByUser()
                 "4" -> showUnvisitedPubs()
+                "5" -> showVisitsWithMinRating()
                 "0", null -> return
                 else -> console.printLine("Invalid menu option.")
             }
@@ -70,6 +72,19 @@ internal class ReportsMenu(
         }
         pubs.forEach { pub ->
             console.printLine("${pub.id}. ${pub.name} - ${pub.location}")
+        }
+    }
+
+    private fun showVisitsWithMinRating() {
+        val minRating = console.readRating("Minimum rating (1–5): ") ?: return
+        val visits = visitService.getVisitsWithMinRating(minRating)
+        console.printLine("\n--- Visits rated $minRating or higher ---")
+        if (visits.isEmpty()) {
+            console.printLine("No visits found.")
+            return
+        }
+        visits.forEach { visit ->
+            console.printLine("${visit.id}. User ID: ${visit.userId}, Pub ID: ${visit.pubId}, Rating: ${visit.rating}")
         }
     }
 }

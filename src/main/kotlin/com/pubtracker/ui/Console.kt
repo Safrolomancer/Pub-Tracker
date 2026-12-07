@@ -1,6 +1,7 @@
 package com.pubtracker.ui
 
 import com.pubtracker.service.ChangeResult
+import com.pubtracker.service.VisitService
 import java.io.PrintWriter
 
 internal class Console(
@@ -37,6 +38,16 @@ internal class Console(
         return id
     }
 
+    fun readRating(message: String): Int? {
+        val input = prompt(message) ?: return null
+        val rating = input.trim().toIntOrNull()
+        if (rating == null || rating !in VisitService.RATINGS) {
+            printLine(INVALID_RATING_MESSAGE)
+            return null
+        }
+        return rating
+    }
+
     fun printChange(result: ChangeResult, record: String, id: Int, action: String) {
         val message = when (result) {
             ChangeResult.SUCCESS -> "$record $action successfully."
@@ -48,12 +59,13 @@ internal class Console(
             ChangeResult.HAS_VISITS -> "$record has associated visits. Delete those visits first."
             ChangeResult.USER_NOT_FOUND -> "User not found. Enter the ID of an existing user."
             ChangeResult.PUB_NOT_FOUND -> "Pub not found. Enter the ID of an existing pub."
-            ChangeResult.INVALID_RATING -> "Rating must be a whole number from 1 to 5."
+            ChangeResult.INVALID_RATING -> INVALID_RATING_MESSAGE
         }
         printLine(message)
     }
 
     private companion object {
         const val INVALID_ID_MESSAGE = "Invalid ID. Enter a positive whole number."
+        const val INVALID_RATING_MESSAGE = "Rating must be a whole number from 1 to 5."
     }
 }
