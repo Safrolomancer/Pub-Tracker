@@ -2,10 +2,12 @@ plugins {
     kotlin("jvm") version "2.2.20"
     application
     jacoco
+    id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
+    id("org.jetbrains.dokka") version "2.3.0"
 }
 
 group = "safrolo"
-version = "0.4.0"
+version = "0.5.0"
 
 repositories {
     mavenCentral()
