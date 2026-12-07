@@ -40,7 +40,9 @@ On Windows PowerShell, use `.\gradlew.bat run`. For IntelliJ IDEA, open the repo
 
 Use positive whole numbers for IDs. Each ID must be unique within its record type. Pubs need a name and a location, and users need a name. When creating or editing a visit, enter an existing user ID, an existing pub ID, a date in `YYYY-MM-DD` format, and a whole-number rating from 1 to 5.
 
-To try the main workflow, add pub `10` named The Reg in Waterford, then add user `20` named Alice. Search for `rEg` under Manage Pubs. Record visit `1` for user `20` at pub `10` on `2026-12-01` with a rating of `4`, and open Reports to find Alice's visits. Try deleting pub `10` before and after removing visit `1` to see the relationship rule in action.
+Each session starts with five sample pubs, three users, and nine visits.
+
+Search for `rEg` under Manage Pubs and open Reports to find the visits for Alice (user `1`). Record visit `10` for Alice at The Harbour Lantern (pub `5`) on `2026-12-07` with a rating of `4`. Try deleting pub `5` before and after removing visit `10` to see the relationship rule in action.
 
 ## Build, test, and coverage
 
