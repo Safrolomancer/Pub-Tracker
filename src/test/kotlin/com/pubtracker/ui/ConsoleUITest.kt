@@ -31,7 +31,7 @@ class ConsoleUITest {
             "5\n20",
             "2",
             "0",
-            "0"
+            "0",
         )
 
         assertInOrder(
@@ -50,7 +50,7 @@ class ConsoleUITest {
             "Name: Alice Smith",
             "User deleted successfully.",
             "No users found.",
-            "Goodbye!"
+            "Goodbye!",
         )
     }
 
@@ -66,7 +66,7 @@ class ConsoleUITest {
             "6\n  ",
             "7\nGalway",
             "0",
-            "0"
+            "0",
         )
 
         assertContains(output, "--- Matching Pubs ---\n10. The Reg - Waterford\n\n--- Manage Pubs ---")
@@ -91,7 +91,7 @@ class ConsoleUITest {
             "4\n2",
             "3\n2",
             "0",
-            "0"
+            "0",
         )
 
         val first = "1. User ID: 20, Pub ID: 10"
@@ -115,7 +115,7 @@ class ConsoleUITest {
             "3", "3\n1", "4\n1", "0",
             "1", "5\n10", "0",
             "2", "5\n20", "0",
-            "0"
+            "0",
         )
 
         assertInOrder(
@@ -127,7 +127,7 @@ class ConsoleUITest {
             "--- Visit Details ---\nID: 1\nUser ID: 20\nPub ID: 10",
             "Visit deleted successfully.",
             "Pub deleted successfully.",
-            "User deleted successfully."
+            "User deleted successfully.",
         )
     }
 
@@ -162,7 +162,7 @@ class ConsoleUITest {
             addVisit(1, 20, 10),
             addVisit(1, 20, 10),
             "0",
-            "0"
+            "0",
         )
 
         assertInOrder(
@@ -187,7 +187,7 @@ class ConsoleUITest {
             "--- Visits for pub 10 ---\nNo visits found.",
             "Visit created successfully.",
             "Visit ID 1 already exists.",
-            "Goodbye!"
+            "Goodbye!",
         )
     }
 
@@ -203,7 +203,7 @@ class ConsoleUITest {
             addVisit(4, 1, 30),
             addVisit(5, 3, 10),
             "0",
-            "4", "1", "2", "3\n1", "4\n1", "0", "0"
+            "4", "1", "2", "3\n1", "4\n1", "0", "0",
         )
 
         assertInOrder(
@@ -212,7 +212,7 @@ class ConsoleUITest {
             "--- Most Active Users ---\n1. Alice - Visits: 2\n2. Bob - Visits: 2\n3. Rory - Visits: 1",
             "--- Visits for user 1 ---\n3. User ID: 1, Pub ID: 30\n4. User ID: 1, Pub ID: 30",
             "--- Pubs user 1 has not visited ---\n10. The Reg - Waterford\n20. Geoff's - Waterford\n\n--- Reports ---",
-            "Goodbye!"
+            "Goodbye!",
         )
     }
 
@@ -223,7 +223,7 @@ class ConsoleUITest {
             "2", "1\n1\nAlice", "0",
             "4", "1", "2", "3\n99", "4\n99", "3\n1", "4\n1", "0",
             "3", addVisit(1, 1, 10), "0",
-            "4", "4\n1", "0", "0"
+            "4", "4\n1", "0", "0",
         )
 
         assertInOrder(
@@ -235,7 +235,7 @@ class ConsoleUITest {
             "--- Visits for user 1 ---\nNo visits found.",
             "--- Pubs user 1 has not visited ---\n10. The Reg - Waterford",
             "--- Pubs user 1 has not visited ---\nNo unvisited pubs found.",
-            "Goodbye!"
+            "Goodbye!",
         )
     }
 
@@ -264,7 +264,7 @@ class ConsoleUITest {
             "3\n1",
             "7\n404",
             "0",
-            "0"
+            "0",
         )
 
         assertInOrder(
@@ -277,12 +277,11 @@ class ConsoleUITest {
             "Visit updated successfully.",
             "Rating must be a whole number from 1 to 5.",
             "ID: 1\nUser ID: 20\nPub ID: 11\nDate: 2026-12-03\nRating: 5",
-            "Visit not found."
+            "Visit not found.",
         )
     }
 
-    private fun addVisit(id: Int, userId: Int, pubId: Int): String =
-        "1\n$id\n$userId\n$pubId\n2026-12-01\n4"
+    private fun addVisit(id: Int, userId: Int, pubId: Int): String = "1\n$id\n$userId\n$pubId\n2026-12-01\n4"
 
     private fun runConsole(vararg commands: String): String {
         val input = commands.joinToString("\n").reader().buffered()

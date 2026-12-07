@@ -16,7 +16,7 @@ class VisitServiceTest {
     private data class TestSetup(
         val visits: VisitService,
         val users: UserService,
-        val pubs: PubService
+        val pubs: PubService,
     )
 
     private fun createSetup(): TestSetup {
@@ -24,24 +24,24 @@ class VisitServiceTest {
 
         val userService = UserService(
             UserRepository(),
-            visitRepository
+            visitRepository,
         )
 
         val pubService = PubService(
             PubRepository(),
-            visitRepository
+            visitRepository,
         )
 
         val visitService = VisitService(
             visitRepository,
             userService,
-            pubService
+            pubService,
         )
 
         return TestSetup(
             visitService,
             userService,
-            pubService
+            pubService,
         )
     }
 
@@ -57,7 +57,7 @@ class VisitServiceTest {
         assertEquals(ChangeResult.SUCCESS, result)
         assertEquals(
             Visit(1, 1, 3),
-            setup.visits.getVisitById(1)
+            setup.visits.getVisitById(1),
         )
     }
 
@@ -185,7 +185,7 @@ class VisitServiceTest {
 
         assertEquals(
             setOf(Visit(1, 1, 3), Visit(2, 1, 4)),
-            setup.visits.getAllVisits().toSet()
+            setup.visits.getAllVisits().toSet(),
         )
     }
 
@@ -202,7 +202,7 @@ class VisitServiceTest {
 
         assertEquals(
             listOf(Visit(1, 1, 3)),
-            setup.visits.getVisitsByUserId(1)
+            setup.visits.getVisitsByUserId(1),
         )
     }
 
@@ -219,7 +219,7 @@ class VisitServiceTest {
 
         assertEquals(
             listOf(Visit(2, 1, 4)),
-            setup.visits.getVisitsByPubId(4)
+            setup.visits.getVisitsByPubId(4),
         )
     }
 
@@ -312,11 +312,11 @@ class VisitServiceTest {
         assertEquals(ChangeResult.HAS_VISITS, result)
         assertEquals(
             "The Reg",
-            setup.pubs.getPubById(3)?.name
+            setup.pubs.getPubById(3)?.name,
         )
         assertEquals(
             Visit(1, 1, 3),
-            setup.visits.getVisitById(1)
+            setup.visits.getVisitById(1),
         )
     }
 
@@ -333,11 +333,11 @@ class VisitServiceTest {
         assertEquals(ChangeResult.HAS_VISITS, result)
         assertEquals(
             "Alice",
-            setup.users.getUserById(1)?.name
+            setup.users.getUserById(1)?.name,
         )
         assertEquals(
             Visit(1, 1, 3),
-            setup.visits.getVisitById(1)
+            setup.visits.getVisitById(1),
         )
     }
 }

@@ -2,11 +2,11 @@ package com.pubtracker.service
 
 import com.pubtracker.model.Pub
 import com.pubtracker.repository.PubRepository
+import com.pubtracker.repository.VisitRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import com.pubtracker.repository.VisitRepository
 
 class PubServiceTest {
 
@@ -17,13 +17,13 @@ class PubServiceTest {
         val result = service.createPub(
             1,
             "The Reg",
-            "Waterford"
+            "Waterford",
         )
 
         assertEquals(ChangeResult.SUCCESS, result)
         assertEquals(
             Pub(1, "The Reg", "Waterford"),
-            service.getPubById(1)
+            service.getPubById(1),
         )
     }
 
@@ -34,12 +34,12 @@ class PubServiceTest {
         service.createPub(
             1,
             "  The Reg  ",
-            "  Waterford  "
+            "  Waterford  ",
         )
 
         assertEquals(
             Pub(1, "The Reg", "Waterford"),
-            service.getPubById(1)
+            service.getPubById(1),
         )
     }
 
@@ -50,7 +50,7 @@ class PubServiceTest {
         val result = service.createPub(
             1,
             "   ",
-            "Waterford"
+            "Waterford",
         )
 
         assertEquals(ChangeResult.BLANK_NAME, result)
@@ -64,7 +64,7 @@ class PubServiceTest {
         val result = service.createPub(
             1,
             "The Reg",
-            ""
+            "",
         )
 
         assertEquals(ChangeResult.BLANK_LOCATION, result)
@@ -91,13 +91,13 @@ class PubServiceTest {
         val result = service.createPub(
             1,
             "Geoff's",
-            "Waterford"
+            "Waterford",
         )
 
         assertEquals(ChangeResult.DUPLICATE_ID, result)
         assertEquals(
             Pub(1, "The Reg", "Waterford"),
-            service.getPubById(1)
+            service.getPubById(1),
         )
     }
 
@@ -123,9 +123,9 @@ class PubServiceTest {
         assertEquals(
             setOf(
                 Pub(1, "The Reg", "Waterford"),
-                Pub(2, "Geoff's", "Waterford")
+                Pub(2, "Geoff's", "Waterford"),
             ),
-            pubs.toSet()
+            pubs.toSet(),
         )
     }
 
@@ -155,13 +155,13 @@ class PubServiceTest {
         val result = service.updatePub(
             1,
             "  New Name  ",
-            "  Dublin  "
+            "  Dublin  ",
         )
 
         assertEquals(ChangeResult.SUCCESS, result)
         assertEquals(
             Pub(1, "New Name", "Dublin"),
-            service.getPubById(1)
+            service.getPubById(1),
         )
     }
 
@@ -179,7 +179,7 @@ class PubServiceTest {
 
         assertEquals(
             Pub(1, "The Reg", "Waterford"),
-            service.getPubById(1)
+            service.getPubById(1),
         )
     }
 
@@ -190,7 +190,7 @@ class PubServiceTest {
         val result = service.updatePub(
             99,
             "Unknown Pub",
-            "Waterford"
+            "Waterford",
         )
 
         assertEquals(ChangeResult.NOT_FOUND, result)
@@ -219,4 +219,3 @@ class PubServiceTest {
         assertEquals(ChangeResult.NOT_FOUND, service.deletePub(99))
     }
 }
-

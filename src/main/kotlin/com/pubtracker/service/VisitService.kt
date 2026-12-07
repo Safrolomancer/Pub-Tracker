@@ -8,7 +8,7 @@ import com.pubtracker.repository.VisitRepository
 class VisitService(
     private val repository: VisitRepository,
     private val userService: UserService,
-    private val pubService: PubService
+    private val pubService: PubService,
 ) {
 
     fun createVisit(visit: Visit): ChangeResult {

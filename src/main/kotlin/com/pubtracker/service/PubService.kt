@@ -6,7 +6,7 @@ import com.pubtracker.repository.VisitRepository
 
 class PubService(
     private val repository: PubRepository,
-    private val visitRepository: VisitRepository
+    private val visitRepository: VisitRepository,
 ) {
 
     fun createPub(id: Int, name: String, location: String): ChangeResult {

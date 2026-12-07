@@ -5,7 +5,7 @@ import java.io.PrintWriter
 
 internal class Console(
     private val readLine: () -> String? = ::readlnOrNull,
-    private val output: PrintWriter = PrintWriter(System.out, true)
+    private val output: PrintWriter = PrintWriter(System.out, true),
 ) {
     var inputClosed = false
         private set

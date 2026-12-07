@@ -6,7 +6,7 @@ import com.pubtracker.repository.VisitRepository
 
 class UserService(
     private val repository: UserRepository,
-    private val visitRepository: VisitRepository
+    private val visitRepository: VisitRepository,
 ) {
 
     fun createUser(id: Int, name: String): ChangeResult {

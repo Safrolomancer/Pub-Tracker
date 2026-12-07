@@ -1,11 +1,11 @@
 package com.pubtracker.ui
 
-import com.pubtracker.service.PubService
 import com.pubtracker.model.Pub
+import com.pubtracker.service.PubService
 
 internal class PubMenu(
     private val console: Console,
-    private val pubService: PubService
+    private val pubService: PubService,
 ) {
     fun show() {
         val menu = """

@@ -1,0 +1,6 @@
+root = true
+
+[*.{kt,kts}]
+ktlint_code_style = intellij_idea
+# Keep block bodies with explicit return; converting them makes long one-line functions
+ktlint_standard_function-expression-body = disabled

@@ -11,7 +11,7 @@ internal class VisitMenu(
     private val console: Console,
     private val visitService: VisitService,
     private val userService: UserService,
-    private val pubService: PubService
+    private val pubService: PubService,
 ) {
     fun show() {
         val menu = """

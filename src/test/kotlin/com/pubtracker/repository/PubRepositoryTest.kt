@@ -63,10 +63,9 @@ class PubRepositoryTest {
         assertEquals(2, result.size)
         assertEquals(
             setOf(firstPub, secondPub),
-            result.toSet()
+            result.toSet(),
         )
     }
-
 
     @Test
     fun updateShouldModifyExistingPub() {
@@ -86,7 +85,7 @@ class PubRepositoryTest {
         val repository = PubRepository()
 
         val result = repository.update(
-            Pub(99, "Unknown Pub", "Waterford")
+            Pub(99, "Unknown Pub", "Waterford"),
         )
 
         assertFalse(result)
@@ -113,5 +112,4 @@ class PubRepositoryTest {
 
         assertFalse(result)
     }
-
 }
