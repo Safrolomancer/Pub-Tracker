@@ -5,17 +5,24 @@ import com.pubtracker.model.User
 import com.pubtracker.model.Visit
 import com.pubtracker.repository.VisitRepository
 
+/**
+ * Records visits and builds the reports.
+ *
+ * A visit is only saved when its user and pub exist and its rating, if given, is from 1 to 5.
+ */
 class VisitService(
     private val repository: VisitRepository,
     private val userService: UserService,
     private val pubService: PubService,
 ) {
 
+    /** Validates and saves a new [visit]. */
     fun createVisit(visit: Visit): ChangeResult {
         validateVisit(visit)?.let { return it }
         return if (repository.add(visit)) ChangeResult.SUCCESS else ChangeResult.DUPLICATE_ID
     }
 
+    /** Validates [visit] and replaces the stored visit with the same id. */
     fun updateVisit(visit: Visit): ChangeResult {
         validateVisit(visit)?.let { return it }
         return if (repository.update(visit)) ChangeResult.SUCCESS else ChangeResult.NOT_FOUND
@@ -31,6 +38,7 @@ class VisitService(
         }
     }
 
+    /** Returns the visit with this [id], or `null` if the id is invalid or not found. */
     fun getVisitById(id: Int): Visit? {
         if (id <= 0) {
             return null
@@ -59,18 +67,21 @@ class VisitService(
         return repository.findByPubId(pubId)
     }
 
+    /** Pubs with their visit counts, most visited first (ties by pub id). */
     fun getMostVisitedPubs(): List<Pair<Pub, Int>> {
         return rankedVisitCounts(Visit::pubId).mapNotNull { (id, count) ->
             pubService.getPubById(id)?.let { pub -> pub to count }
         }
     }
 
+    /** Users with their visit counts, most active first (ties by user id). */
     fun getMostActiveUsers(): List<Pair<User, Int>> {
         return rankedVisitCounts(Visit::userId).mapNotNull { (id, count) ->
             userService.getUserById(id)?.let { user -> user to count }
         }
     }
 
+    /** Pubs the user has never visited, sorted by id. Callers check that the user exists first. */
     fun getUnvisitedPubs(userId: Int): List<Pub> {
         val visitedPubIds = getVisitsByUserId(userId).map(Visit::pubId).toSet()
         return pubService.getAllPubs().filterNot { pub -> pub.id in visitedPubIds }.sortedBy(Pub::id)
@@ -81,6 +92,7 @@ class VisitService(
             .sortedWith(compareByDescending<Map.Entry<Int, Int>> { it.value }.thenBy { it.key })
     }
 
+    /** Deletes a visit; returns `false` if the id is invalid or not found. */
     fun deleteVisit(id: Int): Boolean {
         if (id <= 0) {
             return false

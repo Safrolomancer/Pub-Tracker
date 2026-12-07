@@ -1,5 +1,6 @@
 package com.pubtracker.service
 
+/** Outcome of a create, update or delete in a service; the console turns each value into a message. */
 enum class ChangeResult {
     SUCCESS,
     INVALID_ID,
