@@ -13,7 +13,7 @@ internal class ConsoleUI(
     private val pubMenu = PubMenu(console, pubService)
     private val userMenu = UserMenu(console, userService)
     private val visitMenu = VisitMenu(console, visitService, userService, pubService)
-    private val reportsMenu = ReportsMenu(console, visitService, visitMenu::listByUser)
+    private val reportsMenu = ReportsMenu(console, visitService, userService, visitMenu::listByUser)
 
     fun start() {
         console.printLine("Welcome to Pub Tracker!")

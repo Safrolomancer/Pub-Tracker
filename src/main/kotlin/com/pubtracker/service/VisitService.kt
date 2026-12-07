@@ -11,18 +11,12 @@ class VisitService(
     private val pubService: PubService
 ) {
 
-    fun createVisit(
-        id: Int,
-        userId: Int,
-        pubId: Int
-    ): Boolean = createVisitResult(Visit(id, userId, pubId)) == ChangeResult.SUCCESS
-
-    internal fun createVisitResult(visit: Visit): ChangeResult {
+    fun createVisit(visit: Visit): ChangeResult {
         validateVisit(visit)?.let { return it }
         return if (repository.add(visit)) ChangeResult.SUCCESS else ChangeResult.DUPLICATE_ID
     }
 
-    internal fun updateVisitResult(visit: Visit): ChangeResult {
+    fun updateVisit(visit: Visit): ChangeResult {
         validateVisit(visit)?.let { return it }
         return if (repository.update(visit)) ChangeResult.SUCCESS else ChangeResult.NOT_FOUND
     }
@@ -77,9 +71,7 @@ class VisitService(
         }
     }
 
-    fun getUnvisitedPubs(userId: Int): List<Pub>? {
-        if (userService.getUserById(userId) == null) return null
-
+    fun getUnvisitedPubs(userId: Int): List<Pub> {
         val visitedPubIds = getVisitsByUserId(userId).map(Visit::pubId).toSet()
         return pubService.getAllPubs().filterNot { pub -> pub.id in visitedPubIds }.sortedBy(Pub::id)
     }
@@ -96,10 +88,4 @@ class VisitService(
 
         return repository.delete(id)
     }
-
-    fun deleteUser(userId: Int): Boolean =
-        repository.findByUserId(userId).isEmpty() && userService.deleteUser(userId)
-
-    fun deletePub(pubId: Int): Boolean =
-        repository.findByPubId(pubId).isEmpty() && pubService.deletePub(pubId)
 }

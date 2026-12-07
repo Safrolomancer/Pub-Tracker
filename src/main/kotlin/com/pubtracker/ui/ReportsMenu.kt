@@ -1,10 +1,12 @@
 package com.pubtracker.ui
 
+import com.pubtracker.service.UserService
 import com.pubtracker.service.VisitService
 
 internal class ReportsMenu(
     private val console: Console,
     private val visitService: VisitService,
+    private val userService: UserService,
     private val listVisitsByUser: () -> Unit
 ) {
     fun show() {
@@ -55,12 +57,12 @@ internal class ReportsMenu(
 
     private fun showUnvisitedPubs() {
         val userId = console.readId("User") ?: return
-        val pubs = visitService.getUnvisitedPubs(userId)
-        if (pubs == null) {
+        if (userService.getUserById(userId) == null) {
             console.printLine("User not found.")
             return
         }
 
+        val pubs = visitService.getUnvisitedPubs(userId)
         console.printLine("\n--- Pubs user $userId has not visited ---")
         if (pubs.isEmpty()) {
             console.printLine("No unvisited pubs found.")
