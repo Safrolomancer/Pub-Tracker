@@ -38,6 +38,16 @@ class PubService(
         return repository.findAll()
     }
 
+    fun searchByName(query: String): List<Pub> = searchPubs(query, Pub::name)
+
+    fun searchByLocation(query: String): List<Pub> = searchPubs(query, Pub::location)
+
+    private fun searchPubs(query: String, field: (Pub) -> String): List<Pub> {
+        val term = query.trim()
+        if (term.isEmpty()) return emptyList()
+        return getAllPubs().filter { pub -> field(pub).contains(term, ignoreCase = true) }
+    }
+
     fun updatePub(
         id: Int,
         name: String,

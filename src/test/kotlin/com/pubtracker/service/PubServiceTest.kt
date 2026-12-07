@@ -135,6 +135,23 @@ class PubServiceTest {
     }
 
     @Test
+    fun searchesMatchPartialNamesAndLocationsRegardlessOfCase() {
+        val service = PubService(PubRepository(), VisitRepository())
+        val reg = Pub(1, "The Reg", "Waterford")
+        val geoffs = Pub(2, "Geoff's", "Waterford")
+        service.createPub(reg.id, reg.name, reg.location)
+        service.createPub(geoffs.id, geoffs.name, geoffs.location)
+        service.createPub(3, "The Long Hall", "Dublin")
+
+        assertEquals(listOf(reg), service.searchByName("  e rEG  "))
+        assertEquals(listOf(reg, geoffs), service.searchByLocation(" wAtEr "))
+        assertTrue(service.searchByName("water").isEmpty())
+        assertTrue(service.searchByLocation("the reg").isEmpty())
+        assertTrue(service.searchByName("   ").isEmpty())
+        assertTrue(service.searchByLocation(" ").isEmpty())
+    }
+
+    @Test
     fun updatePubShouldModifyExistingPub() {
         val service = PubService(PubRepository(), VisitRepository())
 
