@@ -15,18 +15,15 @@ class PubService(
         id: Int,
         name: String,
         location: String
-    ): Boolean {
-        if (id <= 0 || name.isBlank() || location.isBlank()) {
-            return false
-        }
+    ): Boolean = createPubResult(id, name, location) == ChangeResult.SUCCESS
 
-        val pub = Pub(
-            id,
-            name.trim(),
-            location.trim()
-        )
+    internal fun createPubResult(id: Int, name: String, location: String): ChangeResult {
+        if (id <= 0) return ChangeResult.INVALID_ID
+        if (name.isBlank()) return ChangeResult.BLANK_NAME
+        if (location.isBlank()) return ChangeResult.BLANK_LOCATION
 
-        return repository.add(pub)
+        val pub = Pub(id, name.trim(), location.trim())
+        return if (repository.add(pub)) ChangeResult.SUCCESS else ChangeResult.DUPLICATE_ID
     }
 
     fun getPubById(id: Int): Pub? {
@@ -45,31 +42,27 @@ class PubService(
         id: Int,
         name: String,
         location: String
-    ): Boolean {
-        if (id <= 0 || name.isBlank() || location.isBlank()) {
-            return false
-        }
+    ): Boolean = updatePubResult(id, name, location) == ChangeResult.SUCCESS
 
-        val updatedPub = Pub(
-            id,
-            name.trim(),
-            location.trim()
-        )
+    internal fun updatePubResult(id: Int, name: String, location: String): ChangeResult {
+        if (id <= 0) return ChangeResult.INVALID_ID
+        if (name.isBlank()) return ChangeResult.BLANK_NAME
+        if (location.isBlank()) return ChangeResult.BLANK_LOCATION
 
-        return repository.update(updatedPub)
+        val pub = Pub(id, name.trim(), location.trim())
+        return if (repository.update(pub)) ChangeResult.SUCCESS else ChangeResult.NOT_FOUND
     }
 
 
-    fun deletePub(id: Int): Boolean {
-        if (id <= 0) {
-            return false
-        }
+    fun deletePub(id: Int): Boolean = deletePubResult(id) == ChangeResult.SUCCESS
 
+    internal fun deletePubResult(id: Int): ChangeResult {
+        if (id <= 0) return ChangeResult.INVALID_ID
         if (visitRepository.findByPubId(id).isNotEmpty()) {
-            return false
+            return ChangeResult.HAS_VISITS
         }
 
-        return repository.delete(id)
+        return if (repository.delete(id)) ChangeResult.SUCCESS else ChangeResult.NOT_FOUND
     }
 
 }

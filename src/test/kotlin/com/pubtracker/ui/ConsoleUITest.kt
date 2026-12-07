@@ -1,0 +1,198 @@
+package com.pubtracker.ui
+
+import createConsoleUI
+import java.io.PrintWriter
+import java.io.StringWriter
+import kotlin.test.Test
+import kotlin.test.assertContains
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class ConsoleUITest {
+    @Test
+    fun pubAndUserMenusSupportCrudAndReturnToMainMenu() {
+        val output = runConsole(
+            "1",
+            "1\n10\n  The Reg  \n  Waterford  ",
+            "2",
+            "3\n10",
+            "4\n10\nTully's\nDublin",
+            "3\n10",
+            "5\n10",
+            "2",
+            "0",
+            "2",
+            "1\n20\n  Alice  ",
+            "2",
+            "3\n20",
+            "4\n20\nAlice Smith",
+            "3\n20",
+            "5\n20",
+            "2",
+            "0",
+            "0"
+        )
+
+        assertInOrder(
+            output,
+            "Pub created successfully.",
+            "10. The Reg - Waterford",
+            "Name: The Reg\nLocation: Waterford",
+            "Pub updated successfully.",
+            "Name: Tully's\nLocation: Dublin",
+            "Pub deleted successfully.",
+            "No pubs found.",
+            "User created successfully.",
+            "20. Alice",
+            "Name: Alice\n",
+            "User updated successfully.",
+            "Name: Alice Smith",
+            "User deleted successfully.",
+            "No users found.",
+            "Goodbye!"
+        )
+    }
+
+    @Test
+    fun visitMenuListsFindsAndFiltersVisits() {
+        val output = runConsole(
+            "1", "1\n10\nThe Reg\nWaterford", "1\n11\nTully's\nDublin", "0",
+            "2", "1\n20\nAlice", "1\n21\nBob", "0",
+            "3",
+            "2",
+            "1\n3\n20\n11",
+            "1\n1\n20\n10",
+            "1\n2\n21\n10",
+            "2",
+            "3\n2",
+            "5\n20",
+            "6\n10",
+            "4\n2",
+            "3\n2",
+            "0",
+            "0"
+        )
+
+        val first = "1. User ID: 20, Pub ID: 10"
+        val second = "2. User ID: 21, Pub ID: 10"
+        val third = "3. User ID: 20, Pub ID: 11"
+        assertInOrder(output, "No visits found.", "Visit created successfully.", "--- All Visits ---\n$first\n$second\n$third")
+        assertContains(output, "--- Visit Details ---\nID: 2\nUser ID: 21\nPub ID: 10")
+        assertContains(output, "--- Visits for user 20 ---\n$first\n$third\n\n--- Manage Visits ---")
+        assertContains(output, "--- Visits for pub 10 ---\n$first\n$second\n\n--- Manage Visits ---")
+        assertInOrder(output, "Visit deleted successfully.", "Visit not found.", "Goodbye!")
+    }
+
+    @Test
+    fun visitBlocksRelatedDeletionsUntilRemoved() {
+        val output = runConsole(
+            "1", "1\n10\nThe Reg\nWaterford", "0",
+            "2", "1\n20\nAlice", "0",
+            "3", "1\n1\n20\n10", "0",
+            "1", "5\n10", "3\n10", "0",
+            "2", "5\n20", "3\n20", "0",
+            "3", "3\n1", "4\n1", "0",
+            "1", "5\n10", "0",
+            "2", "5\n20", "0",
+            "0"
+        )
+
+        assertInOrder(
+            output,
+            "Pub has associated visits. Delete those visits first.",
+            "Name: The Reg",
+            "User has associated visits. Delete those visits first.",
+            "Name: Alice",
+            "--- Visit Details ---\nID: 1\nUser ID: 20\nPub ID: 10",
+            "Visit deleted successfully.",
+            "Pub deleted successfully.",
+            "User deleted successfully."
+        )
+    }
+
+    @Test
+    fun malformedInputAndRejectedChangesDisplaySpecificMessages() {
+        val output = runConsole(
+            "oops",
+            "1",
+            "invalid",
+            "3\nabc",
+            "3\n-1",
+            "3\n2147483648",
+            "1\n10\n \nWaterford",
+            "1\n10\nThe Reg\n ",
+            "1\n10\nThe Reg\nWaterford",
+            "1\n10\nOther Pub\nWaterford",
+            "4\n99",
+            "0",
+            "2",
+            "1\n20\n ",
+            "1\n20\nAlice",
+            "1\n20\nBob",
+            "4\n20\n ",
+            "0",
+            "3",
+            "1\n1\n99\n10",
+            "1\n1\n20\n99",
+            "5\n99",
+            "6\n99",
+            "5\n20",
+            "6\n10",
+            "1\n1\n20\n10",
+            "1\n1\n20\n10",
+            "0",
+            "0"
+        )
+
+        assertInOrder(
+            output,
+            "Invalid menu option.",
+            "Invalid menu option.",
+            "Invalid ID. Enter a positive whole number.",
+            "Invalid ID. Enter a positive whole number.",
+            "Invalid ID. Enter a positive whole number.",
+            "Pub name cannot be blank.",
+            "Pub location cannot be blank.",
+            "Pub ID 10 already exists.",
+            "Pub not found.",
+            "User name cannot be blank.",
+            "User ID 20 already exists.",
+            "User name cannot be blank.",
+            "User not found. Enter the ID of an existing user.",
+            "Pub not found. Enter the ID of an existing pub.",
+            "User ID: User not found.",
+            "Pub ID: Pub not found.",
+            "--- Visits for user 20 ---\nNo visits found.",
+            "--- Visits for pub 10 ---\nNo visits found.",
+            "Visit created successfully.",
+            "Visit ID 1 already exists.",
+            "Goodbye!"
+        )
+    }
+
+    @Test
+    fun endOfInputExitsEvenDuringAnOperation() {
+        for (output in listOf(runConsole(), runConsole("2"), runConsole("1", "1\n10\nThe Reg"))) {
+            assertEquals(1, output.split("Input closed.").size - 1)
+            assertFalse(output.contains("created successfully."))
+            assertTrue(output.trimEnd().endsWith("Input closed."))
+        }
+    }
+
+    private fun runConsole(vararg commands: String): String {
+        val input = commands.joinToString("\n").reader().buffered()
+        val output = StringWriter()
+        createConsoleUI(Console(input::readLine, PrintWriter(output))).start()
+        return output.toString().replace("\r\n", "\n")
+    }
+
+    private fun assertInOrder(output: String, vararg messages: String) {
+        var offset = 0
+        for (message in messages) {
+            val index = output.indexOf(message, offset)
+            assertTrue(index >= 0, "Expected '$message' after position $offset in:\n$output")
+            offset = index + message.length
+        }
+    }
+}

@@ -10,14 +10,15 @@ class UserService(
     private val visitRepository: VisitRepository
 ) {
 
-    fun createUser(id: Int, name: String): Boolean {
-        if (id <= 0 || name.isBlank()) {
-            return false
-        }
+    fun createUser(id: Int, name: String): Boolean =
+        createUserResult(id, name) == ChangeResult.SUCCESS
+
+    internal fun createUserResult(id: Int, name: String): ChangeResult {
+        if (id <= 0) return ChangeResult.INVALID_ID
+        if (name.isBlank()) return ChangeResult.BLANK_NAME
 
         val user = User(id, name.trim())
-
-        return repository.add(user)
+        return if (repository.add(user)) ChangeResult.SUCCESS else ChangeResult.DUPLICATE_ID
     }
 
     fun getUserById(id: Int): User? {
@@ -32,25 +33,25 @@ class UserService(
         return repository.findAll()
     }
 
-    fun updateUser(id: Int, name: String): Boolean {
-        if (id <= 0 || name.isBlank()) {
-            return false
-        }
+    fun updateUser(id: Int, name: String): Boolean =
+        updateUserResult(id, name) == ChangeResult.SUCCESS
 
-        val updatedUser = User(id, name.trim())
+    internal fun updateUserResult(id: Int, name: String): ChangeResult {
+        if (id <= 0) return ChangeResult.INVALID_ID
+        if (name.isBlank()) return ChangeResult.BLANK_NAME
 
-        return repository.update(updatedUser)
+        val user = User(id, name.trim())
+        return if (repository.update(user)) ChangeResult.SUCCESS else ChangeResult.NOT_FOUND
     }
 
-    fun deleteUser(id: Int): Boolean {
-        if (id <= 0) {
-            return false
-        }
+    fun deleteUser(id: Int): Boolean = deleteUserResult(id) == ChangeResult.SUCCESS
 
+    internal fun deleteUserResult(id: Int): ChangeResult {
+        if (id <= 0) return ChangeResult.INVALID_ID
         if (visitRepository.findByUserId(id).isNotEmpty()) {
-            return false
+            return ChangeResult.HAS_VISITS
         }
 
-        return repository.delete(id)
+        return if (repository.delete(id)) ChangeResult.SUCCESS else ChangeResult.NOT_FOUND
     }
 }
