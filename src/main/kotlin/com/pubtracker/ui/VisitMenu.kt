@@ -77,7 +77,7 @@ internal class VisitMenu(
         console.printLine(message)
     }
 
-    private fun listByUser() {
+    fun listByUser() {
         val userId = console.readId("User") ?: return
         if (userService.getUserById(userId) == null) {
             console.printLine("User not found.")
