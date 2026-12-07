@@ -1,65 +1,79 @@
 # Pub Tracker
 
-<p align="center">
-  <strong>A Kotlin console application for managing pubs, visits, and activity tracking.</strong>
-</p>
+[![Kotlin CI](https://github.com/Safrolomancer/Pub-Tracker/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Safrolomancer/Pub-Tracker/actions/workflows/build.yml)
 
-<p align="center">
-  A university project focused on clean architecture, GitHub workflow, Gradle, and JUnit-driven development.
-</p>
+Pub Tracker is a Kotlin console application for managing pubs, users, and visit activity. It was built for the Software Development Tools module using a layered architecture, an issue-based GitHub workflow, Gradle, and JUnit.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Language-Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" />
-  <img src="https://img.shields.io/badge/Build-Gradle-02303A?style=for-the-badge&logo=gradle&logoColor=white" />
-  <img src="https://img.shields.io/badge/IDE-IntelliJ%20IDEA-000000?style=for-the-badge&logo=intellijidea&logoColor=white" />
-  <img src="https://img.shields.io/badge/Testing-JUnit%205-25A162?style=for-the-badge&logo=junit5&logoColor=white" />
-  <img src="https://img.shields.io/badge/Version%20Control-Git%20%26%20GitHub-F05032?style=for-the-badge&logo=github&logoColor=white" />
-</p>
+## Features
 
----
+- Create, list, view, update, and delete pubs and users.
+- Record, view, list, and delete visits. Filter visits by user or pub ID.
+- Search pubs by name or location with case-insensitive partial matching.
+- See the most visited pubs, the most active users, a selected user's visits, and the pubs they have yet to visit.
 
-## Overview
+## Requirements
 
-**Pub Tracker** is a Kotlin-based console application designed to manage pubs, users, and visit activity.
+- JDK 21. Check your installation with `java -version`.
+- Git to clone the repository.
+- The included Gradle Wrapper downloads Gradle 8.14. Gradle resolves Kotlin 2.2.20 and the test dependencies. IntelliJ IDEA is optional.
 
-The project is being developed incrementally using modern software development practices, including:
-
-- layered architecture
-- issue-based GitHub workflow
-- Gradle build automation
-- JUnit testing
-- versioned releases
-
----
-
-## Architecture
-
-The project follows a **layered architecture**:
-
-- **Model** — data entities
-- **Repository** — storage and data access
-- **Service** — business logic and validation
-- **UI** — console interaction
-
-This keeps the project maintainable, testable, and easy to extend.
-
----
-
-## Tech Stack
-
-- **Kotlin**
-- **Gradle**
-- **Java 21**
-- **JUnit 5**
-- **Git & GitHub**
-- **IntelliJ IDEA**
-
----
-
-## Getting Started
-
-### Clone the repository
+## Installation and running
 
 ```bash
 git clone https://github.com/Safrolomancer/Pub-Tracker.git
 cd Pub-Tracker
+./gradlew run
+```
+
+On Windows PowerShell, use `.\gradlew.bat run`. For IntelliJ IDEA, open the repository as a Gradle project and select JDK 21 as the Gradle JVM.
+
+## Console guide
+
+| Main menu | What you can do |
+| --- | --- |
+| 1. Manage Pubs | Add, list, find by ID, update, or delete pubs. Search by name with option 6 or by location with option 7. |
+| 2. Manage Users | Add, list, find by ID, update, or delete users. |
+| 3. Manage Visits | Add, list, find by ID, or delete visits. Filter by user or pub ID. |
+| 4. Reports | Rank pubs and users by visit count, list a user's visits, or find pubs they have yet to visit. |
+| 0. Exit | End the session. In a submenu, option 0 returns to the main menu. |
+
+Use positive whole numbers for IDs. Each ID must be unique within its record type. Pubs need a name and a location, and users need a name. To create a visit, enter the ID of an existing user and pub.
+
+To try the main workflow, add pub `10` named The Reg in Waterford, then add user `20` named Alice. Search for `rEg` under Manage Pubs, record visit `1` for user `20` at pub `10`, and open Reports to find Alice's visits. Try deleting pub `10` before and after removing visit `1` to see the relationship rule in action.
+
+## Build, test, and coverage
+
+| Gradle command | Result |
+| --- | --- |
+| `./gradlew run` | Starts the console application. |
+| `./gradlew test` | Runs the JUnit 5 suite, including repository, service, and console integration tests. |
+| `./gradlew jacocoTestReport` | Runs the tests and generates HTML and XML coverage reports. |
+| `./gradlew clean build` | Builds the distribution, runs the tests, and generates coverage. |
+
+On Windows PowerShell, replace `./gradlew` with `.\gradlew.bat`.
+
+- JUnit HTML report at `build/reports/tests/test/index.html`
+- JaCoCo HTML report at `build/reports/jacoco/test/html/index.html`
+- JaCoCo XML report at `build/reports/jacoco/test/jacocoTestReport.xml`
+
+GitHub Actions runs the full build on pushes to `main` and pull requests targeting `main`. The `test-and-coverage-reports` artifact contains the JUnit and JaCoCo reports for the run.
+
+## Architecture
+
+| Layer | Responsibility |
+| --- | --- |
+| `model` | Data classes for `Pub`, `User`, and `Visit`. |
+| `repository` | In-memory storage and lookup by ID. |
+| `service` | Validation, relationship rules, searches, and reporting. |
+| `ui` | Menu navigation, input parsing, and console output. |
+| `Main.kt` | Creates the shared repositories and services, then starts the console. |
+
+A `Visit` connects one `User` and one `Pub` through their IDs. Each user can visit many pubs, and each pub can have many users. The same user can visit the same pub more than once by using a different visit ID. Delete associated visits before deleting their user or pub.
+
+The ranking reports count each recorded visit, list the highest counts first, and order tied counts by ascending ID. Records with zero visits are excluded from the rankings.
+
+## Known limitations
+
+- Records live in memory and are cleared when the application exits.
+- IDs are entered manually.
+- The application supports a single console session and has no authentication.
