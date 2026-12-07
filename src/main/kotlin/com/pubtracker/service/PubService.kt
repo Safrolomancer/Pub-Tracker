@@ -18,9 +18,7 @@ class PubService(
     ): Boolean = createPubResult(id, name, location) == ChangeResult.SUCCESS
 
     internal fun createPubResult(id: Int, name: String, location: String): ChangeResult {
-        if (id <= 0) return ChangeResult.INVALID_ID
-        if (name.isBlank()) return ChangeResult.BLANK_NAME
-        if (location.isBlank()) return ChangeResult.BLANK_LOCATION
+        validateDetails(id, name, location)?.let { return it }
 
         val pub = Pub(id, name.trim(), location.trim())
         return if (repository.add(pub)) ChangeResult.SUCCESS else ChangeResult.DUPLICATE_ID
@@ -38,6 +36,16 @@ class PubService(
         return repository.findAll()
     }
 
+    fun searchByName(query: String): List<Pub> = searchPubs(query, Pub::name)
+
+    fun searchByLocation(query: String): List<Pub> = searchPubs(query, Pub::location)
+
+    private fun searchPubs(query: String, field: (Pub) -> String): List<Pub> {
+        val term = query.trim()
+        if (term.isEmpty()) return emptyList()
+        return getAllPubs().filter { pub -> field(pub).contains(term, ignoreCase = true) }
+    }
+
     fun updatePub(
         id: Int,
         name: String,
@@ -45,14 +53,20 @@ class PubService(
     ): Boolean = updatePubResult(id, name, location) == ChangeResult.SUCCESS
 
     internal fun updatePubResult(id: Int, name: String, location: String): ChangeResult {
-        if (id <= 0) return ChangeResult.INVALID_ID
-        if (name.isBlank()) return ChangeResult.BLANK_NAME
-        if (location.isBlank()) return ChangeResult.BLANK_LOCATION
+        validateDetails(id, name, location)?.let { return it }
 
         val pub = Pub(id, name.trim(), location.trim())
         return if (repository.update(pub)) ChangeResult.SUCCESS else ChangeResult.NOT_FOUND
     }
 
+    private fun validateDetails(id: Int, name: String, location: String): ChangeResult? {
+        return when {
+            id <= 0 -> ChangeResult.INVALID_ID
+            name.isBlank() -> ChangeResult.BLANK_NAME
+            location.isBlank() -> ChangeResult.BLANK_LOCATION
+            else -> null
+        }
+    }
 
     fun deletePub(id: Int): Boolean = deletePubResult(id) == ChangeResult.SUCCESS
 

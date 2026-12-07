@@ -26,5 +26,15 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Build and test
+      - name: Build, test and generate coverage
         run: ./gradlew clean build
+
+      - name: Upload test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-and-coverage-reports
+          path: |
+            build/reports/tests/test/
+            build/test-results/test/TEST-*.xml
+            build/reports/jacoco/test/

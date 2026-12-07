@@ -1,7 +1,6 @@
-package com.pubtracker.com.pubtracker.repository
+package com.pubtracker.repository
 
 import com.pubtracker.model.Pub
-import com.pubtracker.repository.PubRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

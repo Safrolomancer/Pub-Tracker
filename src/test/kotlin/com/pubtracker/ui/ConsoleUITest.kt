@@ -55,6 +55,26 @@ class ConsoleUITest {
     }
 
     @Test
+    fun pubMenuSearchesByNameAndLocation() {
+        val output = runConsole(
+            "1",
+            "1\n30\nGeoff's\nWaterford",
+            "1\n10\nThe Reg\nWaterford",
+            "1\n20\nThe Long Hall\nDublin",
+            "6\n  e rEG ",
+            "7\nWATER",
+            "6\n  ",
+            "7\nGalway",
+            "0",
+            "0"
+        )
+
+        assertContains(output, "--- Matching Pubs ---\n10. The Reg - Waterford\n\n--- Manage Pubs ---")
+        assertContains(output, "--- Matching Pubs ---\n10. The Reg - Waterford\n30. Geoff's - Waterford\n\n--- Manage Pubs ---")
+        assertInOrder(output, "Name search: Enter a search term.", "Location search: No pubs found.", "Goodbye!")
+    }
+
+    @Test
     fun visitMenuListsFindsAndFiltersVisits() {
         val output = runConsole(
             "1", "1\n10\nThe Reg\nWaterford", "1\n11\nTully's\nDublin", "0",
@@ -167,6 +187,54 @@ class ConsoleUITest {
             "--- Visits for pub 10 ---\nNo visits found.",
             "Visit created successfully.",
             "Visit ID 1 already exists.",
+            "Goodbye!"
+        )
+    }
+
+    @Test
+    fun reportsRankVisitsAndReuseTheUserFilter() {
+        val output = runConsole(
+            "1", "1\n30\nTully's\nDublin", "1\n10\nThe Reg\nWaterford", "1\n20\nGeoff's\nWaterford", "0",
+            "2", "1\n3\nRory", "1\n2\nBob", "1\n1\nAlice", "0",
+            "3",
+            "1\n1\n2\n20",
+            "1\n2\n2\n20",
+            "1\n3\n1\n30",
+            "1\n4\n1\n30",
+            "1\n5\n3\n10",
+            "0",
+            "4", "1", "2", "3\n1", "4\n1", "0", "0"
+        )
+
+        assertInOrder(
+            output,
+            "--- Most Visited Pubs ---\n20. Geoff's - Visits: 2\n30. Tully's - Visits: 2\n10. The Reg - Visits: 1",
+            "--- Most Active Users ---\n1. Alice - Visits: 2\n2. Bob - Visits: 2\n3. Rory - Visits: 1",
+            "--- Visits for user 1 ---\n3. User ID: 1, Pub ID: 30\n4. User ID: 1, Pub ID: 30",
+            "--- Pubs user 1 has not visited ---\n10. The Reg - Waterford\n20. Geoff's - Waterford\n\n--- Reports ---",
+            "Goodbye!"
+        )
+    }
+
+    @Test
+    fun reportsHandleNoVisitsUnknownUsersAndNoUnvisitedPubs() {
+        val output = runConsole(
+            "1", "1\n10\nThe Reg\nWaterford", "0",
+            "2", "1\n1\nAlice", "0",
+            "4", "1", "2", "3\n99", "4\n99", "3\n1", "4\n1", "0",
+            "3", "1\n1\n1\n10", "0",
+            "4", "4\n1", "0", "0"
+        )
+
+        assertInOrder(
+            output,
+            "--- Most Visited Pubs ---\nNo visits found.",
+            "--- Most Active Users ---\nNo visits found.",
+            "User not found.",
+            "User not found.",
+            "--- Visits for user 1 ---\nNo visits found.",
+            "--- Pubs user 1 has not visited ---\n10. The Reg - Waterford",
+            "--- Pubs user 1 has not visited ---\nNo unvisited pubs found.",
             "Goodbye!"
         )
     }
