@@ -51,5 +51,5 @@ private fun seedSampleData(pubService: PubService, userService: UserService, vis
         Visit(7, 3, 4, sunday, 3),
         Visit(8, 2, 3, sunday, 5),
         Visit(9, 1, 4, sunday, 4)
-    ).forEach { visitService.createVisitResult(it) }
+    ).forEach { visitService.createVisit(it) }
 }

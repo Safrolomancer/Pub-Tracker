@@ -4,7 +4,6 @@ import com.pubtracker.model.User
 import com.pubtracker.repository.UserRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import com.pubtracker.repository.VisitRepository
@@ -17,7 +16,7 @@ class UserServiceTest {
 
         val result = service.createUser(1, "Alice")
 
-        assertTrue(result)
+        assertEquals(ChangeResult.SUCCESS, result)
         assertEquals(
             User(1, "Alice"),
             service.getUserById(1)
@@ -30,7 +29,7 @@ class UserServiceTest {
 
         val result = service.createUser(1, "  Alice  ")
 
-        assertTrue(result)
+        assertEquals(ChangeResult.SUCCESS, result)
         assertEquals(
             User(1, "Alice"),
             service.getUserById(1)
@@ -43,7 +42,7 @@ class UserServiceTest {
 
         val result = service.createUser(1, "   ")
 
-        assertFalse(result)
+        assertEquals(ChangeResult.BLANK_NAME, result)
         assertTrue(service.getAllUsers().isEmpty())
     }
 
@@ -51,8 +50,8 @@ class UserServiceTest {
     fun createUserShouldRejectInvalidIds() {
         val service = UserService(UserRepository(), VisitRepository())
 
-        assertFalse(service.createUser(0, "Alice"))
-        assertFalse(service.createUser(-1, "Alice"))
+        assertEquals(ChangeResult.INVALID_ID, service.createUser(0, "Alice"))
+        assertEquals(ChangeResult.INVALID_ID, service.createUser(-1, "Alice"))
 
         assertTrue(service.getAllUsers().isEmpty())
     }
@@ -65,7 +64,7 @@ class UserServiceTest {
 
         val result = service.createUser(1, "Bob")
 
-        assertFalse(result)
+        assertEquals(ChangeResult.DUPLICATE_ID, result)
         assertEquals(
             User(1, "Alice"),
             service.getUserById(1)
@@ -120,7 +119,7 @@ class UserServiceTest {
 
         val result = service.updateUser(1, "  Alice Smith  ")
 
-        assertTrue(result)
+        assertEquals(ChangeResult.SUCCESS, result)
         assertEquals(
             User(1, "Alice Smith"),
             service.getUserById(1)
@@ -132,9 +131,9 @@ class UserServiceTest {
         val service = UserService(UserRepository(), VisitRepository())
         service.createUser(1, "Alice")
 
-        assertFalse(service.updateUser(0, "Bob"))
-        assertFalse(service.updateUser(-1, "Bob"))
-        assertFalse(service.updateUser(1, "   "))
+        assertEquals(ChangeResult.INVALID_ID, service.updateUser(0, "Bob"))
+        assertEquals(ChangeResult.INVALID_ID, service.updateUser(-1, "Bob"))
+        assertEquals(ChangeResult.BLANK_NAME, service.updateUser(1, "   "))
 
         assertEquals(
             User(1, "Alice"),
@@ -148,7 +147,7 @@ class UserServiceTest {
 
         val result = service.updateUser(99, "Bob")
 
-        assertFalse(result)
+        assertEquals(ChangeResult.NOT_FOUND, result)
         assertTrue(service.getAllUsers().isEmpty())
     }
 
@@ -160,7 +159,7 @@ class UserServiceTest {
 
         val result = service.deleteUser(1)
 
-        assertTrue(result)
+        assertEquals(ChangeResult.SUCCESS, result)
         assertNull(service.getUserById(1))
         assertTrue(service.getAllUsers().isEmpty())
     }
@@ -169,8 +168,8 @@ class UserServiceTest {
     fun deleteUserShouldRejectInvalidOrMissingIds() {
         val service = UserService(UserRepository(), VisitRepository())
 
-        assertFalse(service.deleteUser(0))
-        assertFalse(service.deleteUser(-1))
-        assertFalse(service.deleteUser(99))
+        assertEquals(ChangeResult.INVALID_ID, service.deleteUser(0))
+        assertEquals(ChangeResult.INVALID_ID, service.deleteUser(-1))
+        assertEquals(ChangeResult.NOT_FOUND, service.deleteUser(99))
     }
 }

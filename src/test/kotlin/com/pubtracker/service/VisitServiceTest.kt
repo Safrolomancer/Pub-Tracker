@@ -19,7 +19,6 @@ class VisitServiceTest {
         val pubs: PubService
     )
 
-
     private fun createSetup(): TestSetup {
         val visitRepository = VisitRepository()
 
@@ -53,9 +52,9 @@ class VisitServiceTest {
         setup.users.createUser(1, "Alice")
         setup.pubs.createPub(3, "The Reg", "Waterford")
 
-        val result = setup.visits.createVisit(1, 1, 3)
+        val result = setup.visits.createVisit(Visit(1, 1, 3))
 
-        assertTrue(result)
+        assertEquals(ChangeResult.SUCCESS, result)
         assertEquals(
             Visit(1, 1, 3),
             setup.visits.getVisitById(1)
@@ -70,10 +69,10 @@ class VisitServiceTest {
         val low = Visit(1, 1, 3, LocalDate.of(2026, 12, 1), 1)
         val high = low.copy(id = 2, rating = 5)
 
-        assertEquals(ChangeResult.SUCCESS, setup.visits.createVisitResult(low))
-        assertEquals(ChangeResult.SUCCESS, setup.visits.createVisitResult(high))
-        assertEquals(ChangeResult.INVALID_RATING, setup.visits.createVisitResult(low.copy(id = 3, rating = 0)))
-        assertEquals(ChangeResult.INVALID_RATING, setup.visits.createVisitResult(low.copy(id = 3, rating = 6)))
+        assertEquals(ChangeResult.SUCCESS, setup.visits.createVisit(low))
+        assertEquals(ChangeResult.SUCCESS, setup.visits.createVisit(high))
+        assertEquals(ChangeResult.INVALID_RATING, setup.visits.createVisit(low.copy(id = 3, rating = 0)))
+        assertEquals(ChangeResult.INVALID_RATING, setup.visits.createVisit(low.copy(id = 3, rating = 6)))
         assertEquals(listOf(low, high), setup.visits.getAllVisits())
     }
 
@@ -83,15 +82,15 @@ class VisitServiceTest {
         setup.users.createUser(1, "Alice")
         setup.pubs.createPub(3, "The Reg", "Waterford")
         setup.pubs.createPub(4, "Tully's", "Waterford")
-        setup.visits.createVisit(1, 1, 3)
+        setup.visits.createVisit(Visit(1, 1, 3))
 
         val edited = Visit(1, 1, 4, LocalDate.of(2026, 12, 1), 5)
-        assertEquals(ChangeResult.SUCCESS, setup.visits.updateVisitResult(edited))
-        assertEquals(ChangeResult.USER_NOT_FOUND, setup.visits.updateVisitResult(edited.copy(userId = 99)))
-        assertEquals(ChangeResult.PUB_NOT_FOUND, setup.visits.updateVisitResult(edited.copy(pubId = 99)))
-        assertEquals(ChangeResult.INVALID_RATING, setup.visits.updateVisitResult(edited.copy(rating = 0)))
-        assertEquals(ChangeResult.INVALID_RATING, setup.visits.updateVisitResult(edited.copy(rating = 6)))
-        assertEquals(ChangeResult.NOT_FOUND, setup.visits.updateVisitResult(edited.copy(id = 99)))
+        assertEquals(ChangeResult.SUCCESS, setup.visits.updateVisit(edited))
+        assertEquals(ChangeResult.USER_NOT_FOUND, setup.visits.updateVisit(edited.copy(userId = 99)))
+        assertEquals(ChangeResult.PUB_NOT_FOUND, setup.visits.updateVisit(edited.copy(pubId = 99)))
+        assertEquals(ChangeResult.INVALID_RATING, setup.visits.updateVisit(edited.copy(rating = 0)))
+        assertEquals(ChangeResult.INVALID_RATING, setup.visits.updateVisit(edited.copy(rating = 6)))
+        assertEquals(ChangeResult.NOT_FOUND, setup.visits.updateVisit(edited.copy(id = 99)))
         assertEquals(edited, setup.visits.getVisitById(1))
         assertTrue(setup.visits.getVisitsByPubId(3).isEmpty())
         assertEquals(listOf(edited), setup.visits.getVisitsByPubId(4))
@@ -104,10 +103,10 @@ class VisitServiceTest {
         setup.users.createUser(1, "Alice")
         setup.pubs.createPub(3, "The Reg", "Waterford")
 
-        assertFalse(setup.visits.createVisit(0, 1, 3))
-        assertFalse(setup.visits.createVisit(-1, 1, 3))
-        assertFalse(setup.visits.createVisit(1, 0, 3))
-        assertFalse(setup.visits.createVisit(1, 1, -3))
+        assertEquals(ChangeResult.INVALID_ID, setup.visits.createVisit(Visit(0, 1, 3)))
+        assertEquals(ChangeResult.INVALID_ID, setup.visits.createVisit(Visit(-1, 1, 3)))
+        assertEquals(ChangeResult.INVALID_ID, setup.visits.createVisit(Visit(1, 0, 3)))
+        assertEquals(ChangeResult.INVALID_ID, setup.visits.createVisit(Visit(1, 1, -3)))
 
         assertTrue(setup.visits.getAllVisits().isEmpty())
     }
@@ -118,9 +117,9 @@ class VisitServiceTest {
 
         setup.pubs.createPub(3, "The Reg", "Waterford")
 
-        val result = setup.visits.createVisit(1, 99, 3)
+        val result = setup.visits.createVisit(Visit(1, 99, 3))
 
-        assertFalse(result)
+        assertEquals(ChangeResult.USER_NOT_FOUND, result)
         assertTrue(setup.visits.getAllVisits().isEmpty())
     }
 
@@ -130,9 +129,9 @@ class VisitServiceTest {
 
         setup.users.createUser(1, "Alice")
 
-        val result = setup.visits.createVisit(1, 1, 99)
+        val result = setup.visits.createVisit(Visit(1, 1, 99))
 
-        assertFalse(result)
+        assertEquals(ChangeResult.PUB_NOT_FOUND, result)
         assertTrue(setup.visits.getAllVisits().isEmpty())
     }
 
@@ -143,11 +142,11 @@ class VisitServiceTest {
         setup.users.createUser(1, "Alice")
         setup.pubs.createPub(3, "The Reg", "Waterford")
 
-        assertTrue(setup.visits.createVisit(1, 1, 3))
+        assertEquals(ChangeResult.SUCCESS, setup.visits.createVisit(Visit(1, 1, 3)))
 
-        val result = setup.visits.createVisit(1, 1, 3)
+        val result = setup.visits.createVisit(Visit(1, 1, 3))
 
-        assertFalse(result)
+        assertEquals(ChangeResult.DUPLICATE_ID, result)
         assertEquals(1, setup.visits.getAllVisits().size)
     }
 
@@ -158,8 +157,8 @@ class VisitServiceTest {
         setup.users.createUser(1, "Alice")
         setup.pubs.createPub(3, "The Reg", "Waterford")
 
-        assertTrue(setup.visits.createVisit(1, 1, 3))
-        assertTrue(setup.visits.createVisit(2, 1, 3))
+        assertEquals(ChangeResult.SUCCESS, setup.visits.createVisit(Visit(1, 1, 3)))
+        assertEquals(ChangeResult.SUCCESS, setup.visits.createVisit(Visit(2, 1, 3)))
 
         assertEquals(2, setup.visits.getAllVisits().size)
     }
@@ -181,8 +180,8 @@ class VisitServiceTest {
         setup.pubs.createPub(3, "The Reg", "Waterford")
         setup.pubs.createPub(4, "Tullys Bar", "Waterford")
 
-        setup.visits.createVisit(1, 1, 3)
-        setup.visits.createVisit(2, 1, 4)
+        setup.visits.createVisit(Visit(1, 1, 3))
+        setup.visits.createVisit(Visit(2, 1, 4))
 
         assertEquals(
             setOf(Visit(1, 1, 3), Visit(2, 1, 4)),
@@ -198,8 +197,8 @@ class VisitServiceTest {
         setup.users.createUser(2, "Bob")
         setup.pubs.createPub(3, "The Reg", "Waterford")
 
-        setup.visits.createVisit(1, 1, 3)
-        setup.visits.createVisit(2, 2, 3)
+        setup.visits.createVisit(Visit(1, 1, 3))
+        setup.visits.createVisit(Visit(2, 2, 3))
 
         assertEquals(
             listOf(Visit(1, 1, 3)),
@@ -215,8 +214,8 @@ class VisitServiceTest {
         setup.pubs.createPub(3, "The Reg", "Waterford")
         setup.pubs.createPub(4, "Tullys Bar", "Waterford")
 
-        setup.visits.createVisit(1, 1, 3)
-        setup.visits.createVisit(2, 1, 4)
+        setup.visits.createVisit(Visit(1, 1, 3))
+        setup.visits.createVisit(Visit(2, 1, 4))
 
         assertEquals(
             listOf(Visit(2, 1, 4)),
@@ -240,7 +239,7 @@ class VisitServiceTest {
 
         setup.users.createUser(1, "Alice")
         setup.pubs.createPub(3, "The Reg", "Waterford")
-        setup.visits.createVisit(1, 1, 3)
+        setup.visits.createVisit(Visit(1, 1, 3))
 
         val result = setup.visits.deleteVisit(1)
 
@@ -258,47 +257,16 @@ class VisitServiceTest {
         assertFalse(setup.visits.deleteVisit(99))
     }
 
-
-    @Test
-    fun deleteUserShouldRejectUserWithVisits() {
-        val setup = createSetup()
-
-        setup.users.createUser(1, "Alice")
-        setup.pubs.createPub(3, "The Reg", "Waterford")
-        setup.visits.createVisit(1, 1, 3)
-
-        val result = setup.visits.deleteUser(1)
-
-        assertFalse(result)
-        assertEquals("Alice", setup.users.getUserById(1)?.name)
-        assertEquals(Visit(1, 1, 3), setup.visits.getVisitById(1))
-    }
-
-    @Test
-    fun deletePubShouldRejectPubWithVisits() {
-        val setup = createSetup()
-
-        setup.users.createUser(1, "Alice")
-        setup.pubs.createPub(3, "The Reg", "Waterford")
-        setup.visits.createVisit(1, 1, 3)
-
-        val result = setup.visits.deletePub(3)
-
-        assertFalse(result)
-        assertEquals("The Reg", setup.pubs.getPubById(3)?.name)
-        assertEquals(Visit(1, 1, 3), setup.visits.getVisitById(1))
-    }
-
     @Test
     fun deleteUserShouldSucceedAfterVisitsRemoved() {
         val setup = createSetup()
 
         setup.users.createUser(1, "Alice")
         setup.pubs.createPub(3, "The Reg", "Waterford")
-        setup.visits.createVisit(1, 1, 3)
+        setup.visits.createVisit(Visit(1, 1, 3))
 
         assertTrue(setup.visits.deleteVisit(1))
-        assertTrue(setup.visits.deleteUser(1))
+        assertEquals(ChangeResult.SUCCESS, setup.users.deleteUser(1))
         assertNull(setup.users.getUserById(1))
     }
 
@@ -308,13 +276,28 @@ class VisitServiceTest {
 
         setup.users.createUser(1, "Alice")
         setup.pubs.createPub(3, "The Reg", "Waterford")
-        setup.visits.createVisit(1, 1, 3)
+        setup.visits.createVisit(Visit(1, 1, 3))
 
         assertTrue(setup.visits.deleteVisit(1))
-        assertTrue(setup.visits.deletePub(3))
+        assertEquals(ChangeResult.SUCCESS, setup.pubs.deletePub(3))
         assertNull(setup.pubs.getPubById(3))
     }
 
+    @Test
+    fun getUnvisitedPubsShouldListPubsTheUserHasNotVisited() {
+        val setup = createSetup()
+
+        setup.users.createUser(1, "Alice")
+        setup.users.createUser(2, "Bob")
+        setup.pubs.createPub(3, "The Reg", "Waterford")
+        setup.pubs.createPub(4, "Tully's", "Waterford")
+        setup.visits.createVisit(Visit(1, 1, 3))
+
+        assertEquals(listOf(4), setup.visits.getUnvisitedPubs(1).map { it.id })
+        assertEquals(listOf(3, 4), setup.visits.getUnvisitedPubs(2).map { it.id })
+        setup.visits.createVisit(Visit(2, 1, 4))
+        assertTrue(setup.visits.getUnvisitedPubs(1).isEmpty())
+    }
 
     @Test
     fun deletingPubDirectlyShouldNotLeaveOrphanVisit() {
@@ -322,11 +305,11 @@ class VisitServiceTest {
 
         setup.users.createUser(1, "Alice")
         setup.pubs.createPub(3, "The Reg", "Waterford")
-        setup.visits.createVisit(1, 1, 3)
+        setup.visits.createVisit(Visit(1, 1, 3))
 
         val result = setup.pubs.deletePub(3)
 
-        assertFalse(result)
+        assertEquals(ChangeResult.HAS_VISITS, result)
         assertEquals(
             "The Reg",
             setup.pubs.getPubById(3)?.name
@@ -337,18 +320,17 @@ class VisitServiceTest {
         )
     }
 
-
     @Test
     fun deletingUserDirectlyShouldNotLeaveOrphanVisit() {
         val setup = createSetup()
 
         setup.users.createUser(1, "Alice")
         setup.pubs.createPub(3, "The Reg", "Waterford")
-        setup.visits.createVisit(1, 1, 3)
+        setup.visits.createVisit(Visit(1, 1, 3))
 
         val result = setup.users.deleteUser(1)
 
-        assertFalse(result)
+        assertEquals(ChangeResult.HAS_VISITS, result)
         assertEquals(
             "Alice",
             setup.users.getUserById(1)?.name
@@ -358,5 +340,4 @@ class VisitServiceTest {
             setup.visits.getVisitById(1)
         )
     }
-
 }

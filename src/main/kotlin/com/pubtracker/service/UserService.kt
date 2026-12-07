@@ -1,4 +1,3 @@
-
 package com.pubtracker.service
 
 import com.pubtracker.model.User
@@ -10,10 +9,7 @@ class UserService(
     private val visitRepository: VisitRepository
 ) {
 
-    fun createUser(id: Int, name: String): Boolean =
-        createUserResult(id, name) == ChangeResult.SUCCESS
-
-    internal fun createUserResult(id: Int, name: String): ChangeResult {
+    fun createUser(id: Int, name: String): ChangeResult {
         if (id <= 0) return ChangeResult.INVALID_ID
         if (name.isBlank()) return ChangeResult.BLANK_NAME
 
@@ -33,10 +29,7 @@ class UserService(
         return repository.findAll()
     }
 
-    fun updateUser(id: Int, name: String): Boolean =
-        updateUserResult(id, name) == ChangeResult.SUCCESS
-
-    internal fun updateUserResult(id: Int, name: String): ChangeResult {
+    fun updateUser(id: Int, name: String): ChangeResult {
         if (id <= 0) return ChangeResult.INVALID_ID
         if (name.isBlank()) return ChangeResult.BLANK_NAME
 
@@ -44,9 +37,7 @@ class UserService(
         return if (repository.update(user)) ChangeResult.SUCCESS else ChangeResult.NOT_FOUND
     }
 
-    fun deleteUser(id: Int): Boolean = deleteUserResult(id) == ChangeResult.SUCCESS
-
-    internal fun deleteUserResult(id: Int): ChangeResult {
+    fun deleteUser(id: Int): ChangeResult {
         if (id <= 0) return ChangeResult.INVALID_ID
         if (visitRepository.findByUserId(id).isNotEmpty()) {
             return ChangeResult.HAS_VISITS

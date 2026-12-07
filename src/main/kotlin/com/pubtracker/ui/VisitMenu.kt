@@ -44,7 +44,7 @@ internal class VisitMenu(
     private fun createVisit() {
         val id = console.readId("Visit") ?: return
         val visit = readVisit(id) ?: return
-        console.printChange(visitService.createVisitResult(visit), "Visit", id, "created")
+        console.printChange(visitService.createVisit(visit), "Visit", id, "created")
     }
 
     private fun updateVisit() {
@@ -55,7 +55,7 @@ internal class VisitMenu(
         }
 
         val visit = readVisit(id) ?: return
-        console.printChange(visitService.updateVisitResult(visit), "Visit", id, "updated")
+        console.printChange(visitService.updateVisit(visit), "Visit", id, "updated")
     }
 
     private fun readVisit(id: Int): Visit? {

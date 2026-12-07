@@ -39,7 +39,7 @@ internal class PubMenu(
         val id = console.readId("Pub") ?: return
         val name = console.prompt("Name: ") ?: return
         val location = console.prompt("Location: ") ?: return
-        console.printChange(pubService.createPubResult(id, name, location), "Pub", id, "created")
+        console.printChange(pubService.createPub(id, name, location), "Pub", id, "created")
     }
 
     private fun searchPubs(field: String, search: (String) -> List<Pub>) {
@@ -86,11 +86,11 @@ internal class PubMenu(
 
         val name = console.prompt("New name: ") ?: return
         val location = console.prompt("New location: ") ?: return
-        console.printChange(pubService.updatePubResult(id, name, location), "Pub", id, "updated")
+        console.printChange(pubService.updatePub(id, name, location), "Pub", id, "updated")
     }
 
     private fun deletePub() {
         val id = console.readId("Pub") ?: return
-        console.printChange(pubService.deletePubResult(id), "Pub", id, "deleted")
+        console.printChange(pubService.deletePub(id), "Pub", id, "deleted")
     }
 }

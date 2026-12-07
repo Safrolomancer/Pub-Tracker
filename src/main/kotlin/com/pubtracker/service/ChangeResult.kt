@@ -1,6 +1,6 @@
 package com.pubtracker.service
 
-internal enum class ChangeResult {
+enum class ChangeResult {
     SUCCESS,
     INVALID_ID,
     BLANK_NAME,
