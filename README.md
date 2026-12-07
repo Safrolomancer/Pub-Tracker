@@ -24,12 +24,6 @@ Pub Tracker is a Kotlin console application for managing pubs, users, and visit 
 - See the most visited pubs, the most active users, a selected user's visits, and the pubs they have yet to visit.
 - List the visits rated at or above a chosen minimum rating, highest rating first.
 
-## Screenshots
-
-| Main menu | Reports |
-| --- | --- |
-| ![Main menu](docs/images/main-menu.png) | ![Reports](docs/images/reports.png) |
-
 ## Requirements
 
 - JDK 21. Check your installation with `java -version`.
