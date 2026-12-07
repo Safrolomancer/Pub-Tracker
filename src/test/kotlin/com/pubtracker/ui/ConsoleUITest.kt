@@ -192,6 +192,54 @@ class ConsoleUITest {
     }
 
     @Test
+    fun reportsRankVisitsAndReuseTheUserFilter() {
+        val output = runConsole(
+            "1", "1\n30\nTully's\nDublin", "1\n10\nThe Reg\nWaterford", "1\n20\nGeoff's\nWaterford", "0",
+            "2", "1\n3\nRory", "1\n2\nBob", "1\n1\nAlice", "0",
+            "3",
+            "1\n1\n2\n20",
+            "1\n2\n2\n20",
+            "1\n3\n1\n30",
+            "1\n4\n1\n30",
+            "1\n5\n3\n10",
+            "0",
+            "4", "1", "2", "3\n1", "4\n1", "0", "0"
+        )
+
+        assertInOrder(
+            output,
+            "--- Most Visited Pubs ---\n20. Geoff's - Visits: 2\n30. Tully's - Visits: 2\n10. The Reg - Visits: 1",
+            "--- Most Active Users ---\n1. Alice - Visits: 2\n2. Bob - Visits: 2\n3. Rory - Visits: 1",
+            "--- Visits for user 1 ---\n3. User ID: 1, Pub ID: 30\n4. User ID: 1, Pub ID: 30",
+            "--- Pubs user 1 has not visited ---\n10. The Reg - Waterford\n20. Geoff's - Waterford\n\n--- Reports ---",
+            "Goodbye!"
+        )
+    }
+
+    @Test
+    fun reportsHandleNoVisitsUnknownUsersAndNoUnvisitedPubs() {
+        val output = runConsole(
+            "1", "1\n10\nThe Reg\nWaterford", "0",
+            "2", "1\n1\nAlice", "0",
+            "4", "1", "2", "3\n99", "4\n99", "3\n1", "4\n1", "0",
+            "3", "1\n1\n1\n10", "0",
+            "4", "4\n1", "0", "0"
+        )
+
+        assertInOrder(
+            output,
+            "--- Most Visited Pubs ---\nNo visits found.",
+            "--- Most Active Users ---\nNo visits found.",
+            "User not found.",
+            "User not found.",
+            "--- Visits for user 1 ---\nNo visits found.",
+            "--- Pubs user 1 has not visited ---\n10. The Reg - Waterford",
+            "--- Pubs user 1 has not visited ---\nNo unvisited pubs found.",
+            "Goodbye!"
+        )
+    }
+
+    @Test
     fun endOfInputExitsEvenDuringAnOperation() {
         for (output in listOf(runConsole(), runConsole("2"), runConsole("1", "1\n10\nThe Reg"))) {
             assertEquals(1, output.split("Input closed.").size - 1)
