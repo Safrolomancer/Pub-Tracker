@@ -28,6 +28,12 @@ cd Pub-Tracker
 
 On Windows PowerShell, use `.\gradlew.bat run`. For IntelliJ IDEA, open the repository as a Gradle project and select JDK 21 as the Gradle JVM.
 
+## Local database
+
+Pub Tracker creates a SQLite database at `~/.pub-tracker/pub-tracker.db`, in the current OS user's home directory. Gradle downloads the SQLite driver. Pubs, users, and visits are saved when each change succeeds and are available the next time the app starts.
+
+Set the optional `PUB_TRACKER_DB` environment variable to use a different file path. If an existing database cannot be opened, the application reports the error and keeps the file in place.
+
 ## Console guide
 
 | Main menu | What you can do |
@@ -64,7 +70,7 @@ GitHub Actions runs the full build on pushes to `main` and pull requests targeti
 | Layer | Responsibility |
 | --- | --- |
 | `model` | Data classes for `Pub`, `User`, and `Visit`. |
-| `repository` | In-memory storage and lookup by ID. |
+| `repository` | SQLite storage and lookup by ID, with in-memory stores for unit tests. |
 | `service` | Validation, relationship rules, searches, and reporting. |
 | `ui` | Menu navigation, input parsing, and console output. |
 | `Main.kt` | Creates the shared repositories and services, then starts the console. |
@@ -75,6 +81,5 @@ The ranking reports count each recorded visit, list the highest counts first, an
 
 ## Known limitations
 
-- Records live in memory and are cleared when the application exits.
 - IDs are entered manually.
-- The application supports a single console session and has no authentication.
+- The database currently holds one local profile.

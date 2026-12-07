@@ -3,6 +3,7 @@ package com.pubtracker.ui
 import com.pubtracker.service.PubService
 import com.pubtracker.service.UserService
 import com.pubtracker.service.VisitService
+import java.sql.SQLException
 
 internal class ConsoleUI(
     private val console: Console,
@@ -27,17 +28,21 @@ internal class ConsoleUI(
         """.trimIndent()
 
         while (!console.inputClosed) {
-            when (console.choose(menu)) {
-                "1" -> pubMenu.show()
-                "2" -> userMenu.show()
-                "3" -> visitMenu.show()
-                "4" -> reportsMenu.show()
-                "0" -> {
-                    console.printLine("Goodbye!")
-                    return
+            try {
+                when (console.choose(menu)) {
+                    "1" -> pubMenu.show()
+                    "2" -> userMenu.show()
+                    "3" -> visitMenu.show()
+                    "4" -> reportsMenu.show()
+                    "0" -> {
+                        console.printLine("Goodbye!")
+                        return
+                    }
+                    null -> break
+                    else -> console.printLine("Invalid menu option.")
                 }
-                null -> break
-                else -> console.printLine("Invalid menu option.")
+            } catch (_: SQLException) {
+                console.printLine("The database could not complete that operation. Check the file and try again.")
             }
         }
         console.printLine("Input closed.")
