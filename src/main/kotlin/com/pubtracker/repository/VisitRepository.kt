@@ -23,6 +23,15 @@ class VisitRepository {
         return visits.values.toList()
     }
 
+    fun update(visit: Visit): Boolean {
+        if (!visits.containsKey(visit.id)) {
+            return false
+        }
+
+        visits[visit.id] = visit
+        return true
+    }
+
     fun findByUserId(userId: Int): List<Visit> {
         return visits.values.filter { visit ->
             visit.userId == userId

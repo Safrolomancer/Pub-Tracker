@@ -13,24 +13,26 @@ class VisitService(
         id: Int,
         userId: Int,
         pubId: Int
-    ): Boolean = createVisitResult(id, userId, pubId) == ChangeResult.SUCCESS
+    ): Boolean = createVisitResult(Visit(id, userId, pubId)) == ChangeResult.SUCCESS
 
-    internal fun createVisitResult(id: Int, userId: Int, pubId: Int): ChangeResult {
-        if (id <= 0 || userId <= 0 || pubId <= 0) {
-            return ChangeResult.INVALID_ID
-        }
-
-        if (userService.getUserById(userId) == null) {
-            return ChangeResult.USER_NOT_FOUND
-        }
-
-        if (pubService.getPubById(pubId) == null) {
-            return ChangeResult.PUB_NOT_FOUND
-        }
-
-        val visit = Visit(id, userId, pubId)
-
+    internal fun createVisitResult(visit: Visit): ChangeResult {
+        validateVisit(visit)?.let { return it }
         return if (repository.add(visit)) ChangeResult.SUCCESS else ChangeResult.DUPLICATE_ID
+    }
+
+    internal fun updateVisitResult(visit: Visit): ChangeResult {
+        validateVisit(visit)?.let { return it }
+        return if (repository.update(visit)) ChangeResult.SUCCESS else ChangeResult.NOT_FOUND
+    }
+
+    private fun validateVisit(visit: Visit): ChangeResult? {
+        return when {
+            visit.id <= 0 || visit.userId <= 0 || visit.pubId <= 0 -> ChangeResult.INVALID_ID
+            visit.rating != null && visit.rating !in 1..5 -> ChangeResult.INVALID_RATING
+            userService.getUserById(visit.userId) == null -> ChangeResult.USER_NOT_FOUND
+            pubService.getPubById(visit.pubId) == null -> ChangeResult.PUB_NOT_FOUND
+            else -> null
+        }
     }
 
     fun getVisitById(id: Int): Visit? {

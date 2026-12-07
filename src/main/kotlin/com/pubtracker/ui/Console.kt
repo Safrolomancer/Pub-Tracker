@@ -48,6 +48,7 @@ internal class Console(
             ChangeResult.HAS_VISITS -> "$record has associated visits. Delete those visits first."
             ChangeResult.USER_NOT_FOUND -> "User not found. Enter the ID of an existing user."
             ChangeResult.PUB_NOT_FOUND -> "Pub not found. Enter the ID of an existing pub."
+            ChangeResult.INVALID_RATING -> "Rating must be a whole number from 1 to 5."
         }
         printLine(message)
     }
