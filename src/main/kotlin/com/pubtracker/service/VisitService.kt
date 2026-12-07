@@ -69,29 +69,9 @@ class VisitService(
         return repository.delete(id)
     }
 
+    fun deleteUser(userId: Int): Boolean =
+        repository.findByUserId(userId).isEmpty() && userService.deleteUser(userId)
 
-    fun deleteUser(userId: Int): Boolean {
-        if (userId <= 0) {
-            return false
-        }
-
-        if (repository.findByUserId(userId).isNotEmpty()) {
-            return false
-        }
-
-        return userService.deleteUser(userId)
-    }
-
-    fun deletePub(pubId: Int): Boolean {
-        if (pubId <= 0) {
-            return false
-        }
-
-        if (repository.findByPubId(pubId).isNotEmpty()) {
-            return false
-        }
-
-        return pubService.deletePub(pubId)
-    }
-
+    fun deletePub(pubId: Int): Boolean =
+        repository.findByPubId(pubId).isEmpty() && pubService.deletePub(pubId)
 }
