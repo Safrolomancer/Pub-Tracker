@@ -81,9 +81,9 @@ class ConsoleUITest {
             "2", "1\n20\nAlice", "1\n21\nBob", "0",
             "3",
             "2",
-            "1\n3\n20\n11",
-            "1\n1\n20\n10",
-            "1\n2\n21\n10",
+            addVisit(3, 20, 11),
+            addVisit(1, 20, 10),
+            addVisit(2, 21, 10),
             "2",
             "3\n2",
             "5\n20",
@@ -109,7 +109,7 @@ class ConsoleUITest {
         val output = runConsole(
             "1", "1\n10\nThe Reg\nWaterford", "0",
             "2", "1\n20\nAlice", "0",
-            "3", "1\n1\n20\n10", "0",
+            "3", addVisit(1, 20, 10), "0",
             "1", "5\n10", "3\n10", "0",
             "2", "5\n20", "3\n20", "0",
             "3", "3\n1", "4\n1", "0",
@@ -153,14 +153,14 @@ class ConsoleUITest {
             "4\n20\n ",
             "0",
             "3",
-            "1\n1\n99\n10",
-            "1\n1\n20\n99",
+            addVisit(1, 99, 10),
+            addVisit(1, 20, 99),
             "5\n99",
             "6\n99",
             "5\n20",
             "6\n10",
-            "1\n1\n20\n10",
-            "1\n1\n20\n10",
+            addVisit(1, 20, 10),
+            addVisit(1, 20, 10),
             "0",
             "0"
         )
@@ -197,11 +197,11 @@ class ConsoleUITest {
             "1", "1\n30\nTully's\nDublin", "1\n10\nThe Reg\nWaterford", "1\n20\nGeoff's\nWaterford", "0",
             "2", "1\n3\nRory", "1\n2\nBob", "1\n1\nAlice", "0",
             "3",
-            "1\n1\n2\n20",
-            "1\n2\n2\n20",
-            "1\n3\n1\n30",
-            "1\n4\n1\n30",
-            "1\n5\n3\n10",
+            addVisit(1, 2, 20),
+            addVisit(2, 2, 20),
+            addVisit(3, 1, 30),
+            addVisit(4, 1, 30),
+            addVisit(5, 3, 10),
             "0",
             "4", "1", "2", "3\n1", "4\n1", "0", "0"
         )
@@ -222,7 +222,7 @@ class ConsoleUITest {
             "1", "1\n10\nThe Reg\nWaterford", "0",
             "2", "1\n1\nAlice", "0",
             "4", "1", "2", "3\n99", "4\n99", "3\n1", "4\n1", "0",
-            "3", "1\n1\n1\n10", "0",
+            "3", addVisit(1, 1, 10), "0",
             "4", "4\n1", "0", "0"
         )
 
@@ -247,6 +247,42 @@ class ConsoleUITest {
             assertTrue(output.trimEnd().endsWith("Input closed."))
         }
     }
+
+    @Test
+    fun visitMenuEditsDetailsAndKeepsTheLastValidVisit() {
+        val output = runConsole(
+            "1", "1\n10\nThe Reg\nWaterford", "1\n11\nThe Long Hall\nDublin", "0",
+            "2", "1\n20\nAlice", "0",
+            "3",
+            "1\n1\n20\n10\n2026-02-29",
+            "1\n1\n20\n10\n2026-12-01\nabc",
+            "1\n1\n20\n10\n2026-12-01\n0",
+            "1\n1\n20\n10\n2026-12-01\n1",
+            "3\n1",
+            "7\n1\n20\n11\n2026-12-03\n5",
+            "7\n1\n20\n10\n2026-12-04\n6",
+            "3\n1",
+            "7\n404",
+            "0",
+            "0"
+        )
+
+        assertInOrder(
+            output,
+            "Enter a valid calendar date in YYYY-MM-DD format.",
+            "Rating must be a whole number from 1 to 5.",
+            "Rating must be a whole number from 1 to 5.",
+            "Visit created successfully.",
+            "ID: 1\nUser ID: 20\nPub ID: 10\nDate: 2026-12-01\nRating: 1",
+            "Visit updated successfully.",
+            "Rating must be a whole number from 1 to 5.",
+            "ID: 1\nUser ID: 20\nPub ID: 11\nDate: 2026-12-03\nRating: 5",
+            "Visit not found."
+        )
+    }
+
+    private fun addVisit(id: Int, userId: Int, pubId: Int): String =
+        "1\n$id\n$userId\n$pubId\n2026-12-01\n4"
 
     private fun runConsole(vararg commands: String): String {
         val input = commands.joinToString("\n").reader().buffered()

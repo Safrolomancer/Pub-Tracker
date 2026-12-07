@@ -9,5 +9,6 @@ internal enum class ChangeResult {
     NOT_FOUND,
     HAS_VISITS,
     USER_NOT_FOUND,
-    PUB_NOT_FOUND
+    PUB_NOT_FOUND,
+    INVALID_RATING
 }

@@ -4,6 +4,7 @@ import com.pubtracker.model.Visit
 import com.pubtracker.repository.PubRepository
 import com.pubtracker.repository.UserRepository
 import com.pubtracker.repository.VisitRepository
+import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -59,6 +60,41 @@ class VisitServiceTest {
             Visit(1, 1, 3),
             setup.visits.getVisitById(1)
         )
+    }
+
+    @Test
+    fun visitDetailsAcceptBothRatingBoundariesAndRejectOutOfRangeRatings() {
+        val setup = createSetup()
+        setup.users.createUser(1, "Alice")
+        setup.pubs.createPub(3, "The Reg", "Waterford")
+        val low = Visit(1, 1, 3, LocalDate.of(2026, 12, 1), 1)
+        val high = low.copy(id = 2, rating = 5)
+
+        assertEquals(ChangeResult.SUCCESS, setup.visits.createVisitResult(low))
+        assertEquals(ChangeResult.SUCCESS, setup.visits.createVisitResult(high))
+        assertEquals(ChangeResult.INVALID_RATING, setup.visits.createVisitResult(low.copy(id = 3, rating = 0)))
+        assertEquals(ChangeResult.INVALID_RATING, setup.visits.createVisitResult(low.copy(id = 3, rating = 6)))
+        assertEquals(listOf(low, high), setup.visits.getAllVisits())
+    }
+
+    @Test
+    fun updatingVisitValidatesTheNewDetailsBeforeReplacingTheRecord() {
+        val setup = createSetup()
+        setup.users.createUser(1, "Alice")
+        setup.pubs.createPub(3, "The Reg", "Waterford")
+        setup.pubs.createPub(4, "Tully's", "Waterford")
+        setup.visits.createVisit(1, 1, 3)
+
+        val edited = Visit(1, 1, 4, LocalDate.of(2026, 12, 1), 5)
+        assertEquals(ChangeResult.SUCCESS, setup.visits.updateVisitResult(edited))
+        assertEquals(ChangeResult.USER_NOT_FOUND, setup.visits.updateVisitResult(edited.copy(userId = 99)))
+        assertEquals(ChangeResult.PUB_NOT_FOUND, setup.visits.updateVisitResult(edited.copy(pubId = 99)))
+        assertEquals(ChangeResult.INVALID_RATING, setup.visits.updateVisitResult(edited.copy(rating = 0)))
+        assertEquals(ChangeResult.INVALID_RATING, setup.visits.updateVisitResult(edited.copy(rating = 6)))
+        assertEquals(ChangeResult.NOT_FOUND, setup.visits.updateVisitResult(edited.copy(id = 99)))
+        assertEquals(edited, setup.visits.getVisitById(1))
+        assertTrue(setup.visits.getVisitsByPubId(3).isEmpty())
+        assertEquals(listOf(edited), setup.visits.getVisitsByPubId(4))
     }
 
     @Test
