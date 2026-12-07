@@ -3,6 +3,16 @@
 [![Kotlin CI](https://github.com/Safrolomancer/Pub-Tracker/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Safrolomancer/Pub-Tracker/actions/workflows/build.yml)
 [![API docs](https://github.com/Safrolomancer/Pub-Tracker/actions/workflows/docs.yml/badge.svg?branch=main)](https://safrolomancer.github.io/Pub-Tracker/)
 
+![Kotlin](https://img.shields.io/badge/Kotlin-2.2.20-7F52FF?logo=kotlin&logoColor=white)
+![Gradle](https://img.shields.io/badge/Gradle-8.14-02303A?logo=gradle&logoColor=white)
+![JUnit 5](https://img.shields.io/badge/JUnit-5-25A162?logo=junit5&logoColor=white)
+![JaCoCo](https://img.shields.io/badge/JaCoCo-0.8.16-B22222)
+![ktlint](https://img.shields.io/badge/ktlint-14.2.0_plugin-0095D5)
+![Dokka](https://img.shields.io/badge/Dokka-2.3.0-7F52FF)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI-2088FF?logo=githubactions&logoColor=white)
+
+API documentation: <https://safrolomancer.github.io/Pub-Tracker/>
+
 Pub Tracker is a Kotlin console application for managing pubs, users, and visit activity. It was built for the Software Development Tools module using a layered architecture, an issue-based GitHub workflow, Gradle, and JUnit.
 
 ## Features
@@ -13,6 +23,12 @@ Pub Tracker is a Kotlin console application for managing pubs, users, and visit 
 - Search pubs by name or location with case-insensitive partial matching.
 - See the most visited pubs, the most active users, a selected user's visits, and the pubs they have yet to visit.
 - List the visits rated at or above a chosen minimum rating, highest rating first.
+
+## Screenshots
+
+| Main menu | Reports |
+| --- | --- |
+| ![Main menu](docs/images/main-menu.png) | ![Reports](docs/images/reports.png) |
 
 ## Requirements
 
@@ -63,14 +79,17 @@ On Windows PowerShell, replace `./gradlew` with `.\gradlew.bat`.
 - JaCoCo HTML report at `build/reports/jacoco/test/html/index.html`
 - JaCoCo XML report at `build/reports/jacoco/test/jacocoTestReport.xml`
 
-## Tools and CI
+## Tools
 
-| Tool | Purpose |
-| --- | --- |
-| JUnit 5 (`kotlin("test")`) | Unit and console integration tests. |
-| JaCoCo | Test coverage reports. |
-| ktlint (`org.jlleitschuh.gradle.ktlint`) | Code style check, configured in `.editorconfig` (IntelliJ IDEA style). |
-| Dokka (`org.jetbrains.dokka`) | HTML API documentation from KDoc. |
+| Tool | Purpose | Where it runs |
+| --- | --- | --- |
+| Gradle 8.14 (wrapper) | Build, run, and task automation | Local and CI |
+| Kotlin 2.2.20 (JVM, JDK 21) | Language and compiler | Local and CI |
+| JUnit 5 (`kotlin("test")`) | Repository, service, and console tests | Local and CI |
+| JaCoCo 0.8.16 | Test coverage reports (HTML and XML) | Local and CI (uploaded as an artifact) |
+| ktlint (`org.jlleitschuh.gradle.ktlint`) | Code style check, configured in `.editorconfig` | Local and CI (part of `build`) |
+| Dokka (`org.jetbrains.dokka`) | HTML API docs from KDoc comments | Local and CI (published to GitHub Pages) |
+| GitHub Actions | Continuous integration and docs publishing | CI |
 
 GitHub Actions workflows:
 
@@ -87,9 +106,30 @@ GitHub Actions workflows:
 | `ui` | Menu navigation, input parsing, and console output. |
 | `Main.kt` | Creates the shared repositories and services, then starts the console. |
 
+```mermaid
+flowchart LR
+    Main["Main.kt"] --> UI
+    UI["ui<br/>ConsoleUI, PubMenu, UserMenu,<br/>VisitMenu, ReportsMenu, Console"] --> Service
+    Service["service<br/>PubService, UserService,<br/>VisitService, ChangeResult"] --> Repository
+    Repository["repository<br/>InMemoryRepository, PubRepository,<br/>UserRepository, VisitRepository"] --> Model
+    Model["model<br/>Pub, User, Visit"]
+```
+
+The menus read input, call the services, and print the results. Validation, relationship rules, and reports live in the services, which store records through the repositories. All three repositories extend one generic `InMemoryRepository` that keeps records in a map keyed by ID.
+
 A `Visit` connects one `User` and one `Pub` through their IDs. Each user can visit many pubs, and each pub can have many users. The same user can visit the same pub more than once by using a different visit ID. Delete associated visits before deleting their user or pub.
 
 The ranking reports count each recorded visit, list the highest counts first, and order tied counts by ascending ID. Records with zero visits are excluded from the rankings. The minimum rating report accepts 1 to 5 and leaves out visits recorded without a rating.
+
+## Development workflow
+
+Changes are made with an issue-based GitHub workflow:
+
+1. Open a GitHub issue that describes the work and its test plan.
+2. Create a branch from `main` named `<type>/<issue-number>-<short-name>`, for example `feature/37-min-rating-filter`.
+3. Make small commits with prefixes such as `feat:`, `refactor:`, `test:`, `build:`, `ci:`, and `docs:`.
+4. Open a pull request that closes the issue. GitHub Actions must pass before it is merged.
+5. Tag each iteration on `main` and publish a GitHub release, from `v0.0.1` to `v0.6.0`. See the [releases page](https://github.com/Safrolomancer/Pub-Tracker/releases).
 
 ## Known limitations
 
