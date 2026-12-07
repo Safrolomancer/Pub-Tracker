@@ -4,7 +4,6 @@ import com.pubtracker.model.Pub
 import com.pubtracker.repository.PubRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import com.pubtracker.repository.VisitRepository
@@ -21,7 +20,7 @@ class PubServiceTest {
             "Waterford"
         )
 
-        assertTrue(result)
+        assertEquals(ChangeResult.SUCCESS, result)
         assertEquals(
             Pub(1, "The Reg", "Waterford"),
             service.getPubById(1)
@@ -54,7 +53,7 @@ class PubServiceTest {
             "Waterford"
         )
 
-        assertFalse(result)
+        assertEquals(ChangeResult.BLANK_NAME, result)
         assertTrue(service.getAllPubs().isEmpty())
     }
 
@@ -68,7 +67,7 @@ class PubServiceTest {
             ""
         )
 
-        assertFalse(result)
+        assertEquals(ChangeResult.BLANK_LOCATION, result)
         assertTrue(service.getAllPubs().isEmpty())
     }
 
@@ -76,13 +75,9 @@ class PubServiceTest {
     fun createPubShouldRejectInvalidIds() {
         val service = PubService(PubRepository(), VisitRepository())
 
-        assertFalse(
-            service.createPub(0, "The Reg", "Waterford")
-        )
+        assertEquals(ChangeResult.INVALID_ID, service.createPub(0, "The Reg", "Waterford"))
 
-        assertFalse(
-            service.createPub(-1, "The Reg", "Waterford")
-        )
+        assertEquals(ChangeResult.INVALID_ID, service.createPub(-1, "The Reg", "Waterford"))
 
         assertTrue(service.getAllPubs().isEmpty())
     }
@@ -99,7 +94,7 @@ class PubServiceTest {
             "Waterford"
         )
 
-        assertFalse(result)
+        assertEquals(ChangeResult.DUPLICATE_ID, result)
         assertEquals(
             Pub(1, "The Reg", "Waterford"),
             service.getPubById(1)
@@ -163,7 +158,7 @@ class PubServiceTest {
             "  Dublin  "
         )
 
-        assertTrue(result)
+        assertEquals(ChangeResult.SUCCESS, result)
         assertEquals(
             Pub(1, "New Name", "Dublin"),
             service.getPubById(1)
@@ -176,17 +171,11 @@ class PubServiceTest {
 
         service.createPub(1, "The Reg", "Waterford")
 
-        assertFalse(
-            service.updatePub(0, "New Name", "Dublin")
-        )
+        assertEquals(ChangeResult.INVALID_ID, service.updatePub(0, "New Name", "Dublin"))
 
-        assertFalse(
-            service.updatePub(1, "   ", "Dublin")
-        )
+        assertEquals(ChangeResult.BLANK_NAME, service.updatePub(1, "   ", "Dublin"))
 
-        assertFalse(
-            service.updatePub(1, "New Name", "   ")
-        )
+        assertEquals(ChangeResult.BLANK_LOCATION, service.updatePub(1, "New Name", "   "))
 
         assertEquals(
             Pub(1, "The Reg", "Waterford"),
@@ -204,7 +193,7 @@ class PubServiceTest {
             "Waterford"
         )
 
-        assertFalse(result)
+        assertEquals(ChangeResult.NOT_FOUND, result)
         assertTrue(service.getAllPubs().isEmpty())
     }
 
@@ -216,7 +205,7 @@ class PubServiceTest {
 
         val result = service.deletePub(1)
 
-        assertTrue(result)
+        assertEquals(ChangeResult.SUCCESS, result)
         assertNull(service.getPubById(1))
         assertTrue(service.getAllPubs().isEmpty())
     }
@@ -225,9 +214,9 @@ class PubServiceTest {
     fun deletePubShouldRejectInvalidOrMissingIds() {
         val service = PubService(PubRepository(), VisitRepository())
 
-        assertFalse(service.deletePub(0))
-        assertFalse(service.deletePub(-1))
-        assertFalse(service.deletePub(99))
+        assertEquals(ChangeResult.INVALID_ID, service.deletePub(0))
+        assertEquals(ChangeResult.INVALID_ID, service.deletePub(-1))
+        assertEquals(ChangeResult.NOT_FOUND, service.deletePub(99))
     }
 }
 

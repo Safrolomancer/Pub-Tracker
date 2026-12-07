@@ -33,7 +33,7 @@ internal class UserMenu(
     private fun createUser() {
         val id = console.readId("User") ?: return
         val name = console.prompt("Name: ") ?: return
-        console.printChange(userService.createUserResult(id, name), "User", id, "created")
+        console.printChange(userService.createUser(id, name), "User", id, "created")
     }
 
     private fun listUsers() {
@@ -70,11 +70,11 @@ internal class UserMenu(
         }
 
         val name = console.prompt("New name: ") ?: return
-        console.printChange(userService.updateUserResult(id, name), "User", id, "updated")
+        console.printChange(userService.updateUser(id, name), "User", id, "updated")
     }
 
     private fun deleteUser() {
         val id = console.readId("User") ?: return
-        console.printChange(userService.deleteUserResult(id), "User", id, "deleted")
+        console.printChange(userService.deleteUser(id), "User", id, "deleted")
     }
 }

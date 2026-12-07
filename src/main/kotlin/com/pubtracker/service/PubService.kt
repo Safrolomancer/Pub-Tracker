@@ -4,20 +4,12 @@ import com.pubtracker.model.Pub
 import com.pubtracker.repository.PubRepository
 import com.pubtracker.repository.VisitRepository
 
-
 class PubService(
     private val repository: PubRepository,
     private val visitRepository: VisitRepository
 ) {
 
-
-    fun createPub(
-        id: Int,
-        name: String,
-        location: String
-    ): Boolean = createPubResult(id, name, location) == ChangeResult.SUCCESS
-
-    internal fun createPubResult(id: Int, name: String, location: String): ChangeResult {
+    fun createPub(id: Int, name: String, location: String): ChangeResult {
         validateDetails(id, name, location)?.let { return it }
 
         val pub = Pub(id, name.trim(), location.trim())
@@ -46,13 +38,7 @@ class PubService(
         return getAllPubs().filter { pub -> field(pub).contains(term, ignoreCase = true) }
     }
 
-    fun updatePub(
-        id: Int,
-        name: String,
-        location: String
-    ): Boolean = updatePubResult(id, name, location) == ChangeResult.SUCCESS
-
-    internal fun updatePubResult(id: Int, name: String, location: String): ChangeResult {
+    fun updatePub(id: Int, name: String, location: String): ChangeResult {
         validateDetails(id, name, location)?.let { return it }
 
         val pub = Pub(id, name.trim(), location.trim())
@@ -68,9 +54,7 @@ class PubService(
         }
     }
 
-    fun deletePub(id: Int): Boolean = deletePubResult(id) == ChangeResult.SUCCESS
-
-    internal fun deletePubResult(id: Int): ChangeResult {
+    fun deletePub(id: Int): ChangeResult {
         if (id <= 0) return ChangeResult.INVALID_ID
         if (visitRepository.findByPubId(id).isNotEmpty()) {
             return ChangeResult.HAS_VISITS
@@ -78,5 +62,4 @@ class PubService(
 
         return if (repository.delete(id)) ChangeResult.SUCCESS else ChangeResult.NOT_FOUND
     }
-
 }
