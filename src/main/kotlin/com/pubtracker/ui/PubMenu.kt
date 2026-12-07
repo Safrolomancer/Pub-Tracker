@@ -1,6 +1,7 @@
 package com.pubtracker.ui
 
 import com.pubtracker.service.PubService
+import com.pubtracker.model.Pub
 
 internal class PubMenu(
     private val console: Console,
@@ -14,16 +15,20 @@ internal class PubMenu(
             3. Find pub by ID
             4. Update pub
             5. Delete pub
+            6. Search pubs by name
+            7. Search pubs by location
             0. Back to main menu
         """.trimIndent()
 
         while (!console.inputClosed) {
             when (console.choose(menu)) {
                 "1" -> createPub()
-                "2" -> listPubs()
+                "2" -> showPubs(pubService.getAllPubs(), "All Pubs")
                 "3" -> viewPub()
                 "4" -> updatePub()
                 "5" -> deletePub()
+                "6" -> searchPubs("Name", pubService::searchByName)
+                "7" -> searchPubs("Location", pubService::searchByLocation)
                 "0", null -> return
                 else -> console.printLine("Invalid menu option.")
             }
@@ -37,14 +42,22 @@ internal class PubMenu(
         console.printChange(pubService.createPubResult(id, name, location), "Pub", id, "created")
     }
 
-    private fun listPubs() {
-        val pubs = pubService.getAllPubs()
+    private fun searchPubs(field: String, search: (String) -> List<Pub>) {
+        val query = console.prompt("$field search: ") ?: return
+        if (query.isBlank()) {
+            console.printLine("Enter a search term.")
+            return
+        }
+        showPubs(search(query), "Matching Pubs")
+    }
+
+    private fun showPubs(pubs: List<Pub>, heading: String) {
         if (pubs.isEmpty()) {
             console.printLine("No pubs found.")
             return
         }
 
-        console.printLine("\n--- All Pubs ---")
+        console.printLine("\n--- $heading ---")
         pubs.sortedBy { it.id }.forEach { pub ->
             console.printLine("${pub.id}. ${pub.name} - ${pub.location}")
         }

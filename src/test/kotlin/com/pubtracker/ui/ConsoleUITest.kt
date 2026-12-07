@@ -55,6 +55,26 @@ class ConsoleUITest {
     }
 
     @Test
+    fun pubMenuSearchesByNameAndLocation() {
+        val output = runConsole(
+            "1",
+            "1\n30\nGeoff's\nWaterford",
+            "1\n10\nThe Reg\nWaterford",
+            "1\n20\nThe Long Hall\nDublin",
+            "6\n  e rEG ",
+            "7\nWATER",
+            "6\n  ",
+            "7\nGalway",
+            "0",
+            "0"
+        )
+
+        assertContains(output, "--- Matching Pubs ---\n10. The Reg - Waterford\n\n--- Manage Pubs ---")
+        assertContains(output, "--- Matching Pubs ---\n10. The Reg - Waterford\n30. Geoff's - Waterford\n\n--- Manage Pubs ---")
+        assertInOrder(output, "Name search: Enter a search term.", "Location search: No pubs found.", "Goodbye!")
+    }
+
+    @Test
     fun visitMenuListsFindsAndFiltersVisits() {
         val output = runConsole(
             "1", "1\n10\nThe Reg\nWaterford", "1\n11\nTully's\nDublin", "0",
