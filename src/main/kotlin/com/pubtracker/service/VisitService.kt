@@ -13,22 +13,24 @@ class VisitService(
         id: Int,
         userId: Int,
         pubId: Int
-    ): Boolean {
+    ): Boolean = createVisitResult(id, userId, pubId) == ChangeResult.SUCCESS
+
+    internal fun createVisitResult(id: Int, userId: Int, pubId: Int): ChangeResult {
         if (id <= 0 || userId <= 0 || pubId <= 0) {
-            return false
+            return ChangeResult.INVALID_ID
         }
 
         if (userService.getUserById(userId) == null) {
-            return false
+            return ChangeResult.USER_NOT_FOUND
         }
 
         if (pubService.getPubById(pubId) == null) {
-            return false
+            return ChangeResult.PUB_NOT_FOUND
         }
 
         val visit = Visit(id, userId, pubId)
 
-        return repository.add(visit)
+        return if (repository.add(visit)) ChangeResult.SUCCESS else ChangeResult.DUPLICATE_ID
     }
 
     fun getVisitById(id: Int): Visit? {
