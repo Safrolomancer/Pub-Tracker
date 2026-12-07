@@ -8,7 +8,7 @@ internal class ConsoleUI(
     private val console: Console,
     pubService: PubService,
     userService: UserService,
-    visitService: VisitService
+    visitService: VisitService,
 ) {
     private val pubMenu = PubMenu(console, pubService)
     private val userMenu = UserMenu(console, userService)

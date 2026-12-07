@@ -73,7 +73,7 @@ class VisitRepositoryTest {
         assertEquals(2, visits.size)
         assertEquals(
             setOf(firstVisit, secondVisit),
-            visits.toSet()
+            visits.toSet(),
         )
     }
 
@@ -93,7 +93,7 @@ class VisitRepositoryTest {
 
         assertEquals(
             setOf(firstVisit, secondVisit),
-            result.toSet()
+            result.toSet(),
         )
         assertEquals(2, result.size)
     }
@@ -114,7 +114,7 @@ class VisitRepositoryTest {
 
         assertEquals(
             setOf(firstVisit, secondVisit),
-            result.toSet()
+            result.toSet(),
         )
         assertEquals(2, result.size)
     }
@@ -149,6 +149,4 @@ class VisitRepositoryTest {
 
         assertFalse(result)
     }
-
-
 }

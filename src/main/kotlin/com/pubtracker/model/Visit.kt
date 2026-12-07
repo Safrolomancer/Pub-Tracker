@@ -7,5 +7,5 @@ data class Visit(
     val userId: Int,
     val pubId: Int,
     val date: LocalDate? = null,
-    val rating: Int? = null
+    val rating: Int? = null,
 )

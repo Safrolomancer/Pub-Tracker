@@ -4,7 +4,7 @@ import com.pubtracker.service.UserService
 
 internal class UserMenu(
     private val console: Console,
-    private val userService: UserService
+    private val userService: UserService,
 ) {
     fun show() {
         val menu = """

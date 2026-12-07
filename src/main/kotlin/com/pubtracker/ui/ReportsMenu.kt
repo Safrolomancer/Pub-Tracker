@@ -7,7 +7,7 @@ internal class ReportsMenu(
     private val console: Console,
     private val visitService: VisitService,
     private val userService: UserService,
-    private val listVisitsByUser: () -> Unit
+    private val listVisitsByUser: () -> Unit,
 ) {
     fun show() {
         val menu = """

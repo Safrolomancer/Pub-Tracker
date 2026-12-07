@@ -26,8 +26,14 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Check code style with ktlint
+        run: ./gradlew ktlintCheck
+
       - name: Build, test and generate coverage
         run: ./gradlew clean build
+
+      - name: Generate API docs with Dokka
+        run: ./gradlew dokkaGenerate
 
       - name: Upload test and coverage reports
         if: always()
@@ -38,3 +44,9 @@ jobs:
             build/reports/tests/test/
             build/test-results/test/TEST-*.xml
             build/reports/jacoco/test/
+
+      - name: Upload API docs
+        uses: actions/upload-artifact@v6
+        with:
+          name: api-docs
+          path: build/dokka/html/

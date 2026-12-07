@@ -61,7 +61,7 @@ class UserRepositoryTest {
         assertEquals(2, users.size)
         assertEquals(
             setOf(firstUser, secondUser),
-            users.toSet()
+            users.toSet(),
         )
     }
 

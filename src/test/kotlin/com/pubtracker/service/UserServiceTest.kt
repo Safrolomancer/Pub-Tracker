@@ -2,11 +2,11 @@ package com.pubtracker.service
 
 import com.pubtracker.model.User
 import com.pubtracker.repository.UserRepository
+import com.pubtracker.repository.VisitRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import com.pubtracker.repository.VisitRepository
 
 class UserServiceTest {
 
@@ -19,7 +19,7 @@ class UserServiceTest {
         assertEquals(ChangeResult.SUCCESS, result)
         assertEquals(
             User(1, "Alice"),
-            service.getUserById(1)
+            service.getUserById(1),
         )
     }
 
@@ -32,7 +32,7 @@ class UserServiceTest {
         assertEquals(ChangeResult.SUCCESS, result)
         assertEquals(
             User(1, "Alice"),
-            service.getUserById(1)
+            service.getUserById(1),
         )
     }
 
@@ -67,7 +67,7 @@ class UserServiceTest {
         assertEquals(ChangeResult.DUPLICATE_ID, result)
         assertEquals(
             User(1, "Alice"),
-            service.getUserById(1)
+            service.getUserById(1),
         )
     }
 
@@ -79,7 +79,7 @@ class UserServiceTest {
 
         assertEquals(
             User(1, "Alice"),
-            service.getUserById(1)
+            service.getUserById(1),
         )
     }
 
@@ -105,9 +105,9 @@ class UserServiceTest {
         assertEquals(
             setOf(
                 User(1, "Alice"),
-                User(2, "Bob")
+                User(2, "Bob"),
             ),
-            users.toSet()
+            users.toSet(),
         )
     }
 
@@ -122,7 +122,7 @@ class UserServiceTest {
         assertEquals(ChangeResult.SUCCESS, result)
         assertEquals(
             User(1, "Alice Smith"),
-            service.getUserById(1)
+            service.getUserById(1),
         )
     }
 
@@ -137,7 +137,7 @@ class UserServiceTest {
 
         assertEquals(
             User(1, "Alice"),
-            service.getUserById(1)
+            service.getUserById(1),
         )
     }
 

@@ -15,7 +15,7 @@ fun main() {
 
 internal fun createConsoleUI(
     console: Console = Console(),
-    withSampleData: Boolean = false
+    withSampleData: Boolean = false,
 ): ConsoleUI {
     val visitRepository = VisitRepository()
     val pubService = PubService(PubRepository(), visitRepository)
@@ -50,6 +50,6 @@ private fun seedSampleData(pubService: PubService, userService: UserService, vis
         Visit(6, 1, 1, sunday, 5),
         Visit(7, 3, 4, sunday, 3),
         Visit(8, 2, 3, sunday, 5),
-        Visit(9, 1, 4, sunday, 4)
+        Visit(9, 1, 4, sunday, 4),
     ).forEach { visitService.createVisit(it) }
 }
