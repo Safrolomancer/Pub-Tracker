@@ -7,7 +7,8 @@ Pub Tracker is a Kotlin console application for managing pubs, users, and visit 
 ## Features
 
 - Create, list, view, update, and delete pubs and users.
-- Record, view, list, and delete visits. Filter visits by user or pub ID.
+- Record, view, list, update, and delete visits. Filter visits by user or pub ID.
+- Store a calendar date and a rating from 1 to 5 with each visit recorded in the console.
 - Search pubs by name or location with case-insensitive partial matching.
 - See the most visited pubs, the most active users, a selected user's visits, and the pubs they have yet to visit.
 
@@ -33,13 +34,13 @@ On Windows PowerShell, use `.\gradlew.bat run`. For IntelliJ IDEA, open the repo
 | --- | --- |
 | 1. Manage Pubs | Add, list, find by ID, update, or delete pubs. Search by name with option 6 or by location with option 7. |
 | 2. Manage Users | Add, list, find by ID, update, or delete users. |
-| 3. Manage Visits | Add, list, find by ID, or delete visits. Filter by user or pub ID. |
+| 3. Manage Visits | Add, list, find by ID, or delete visits. Filter by user or pub ID, or edit a visit with option 7. |
 | 4. Reports | Rank pubs and users by visit count, list a user's visits, or find pubs they have yet to visit. |
 | 0. Exit | End the session. In a submenu, option 0 returns to the main menu. |
 
-Use positive whole numbers for IDs. Each ID must be unique within its record type. Pubs need a name and a location, and users need a name. To create a visit, enter the ID of an existing user and pub.
+Use positive whole numbers for IDs. Each ID must be unique within its record type. Pubs need a name and a location, and users need a name. When creating or editing a visit, enter an existing user ID, an existing pub ID, a date in `YYYY-MM-DD` format, and a whole-number rating from 1 to 5.
 
-To try the main workflow, add pub `10` named The Reg in Waterford, then add user `20` named Alice. Search for `rEg` under Manage Pubs, record visit `1` for user `20` at pub `10`, and open Reports to find Alice's visits. Try deleting pub `10` before and after removing visit `1` to see the relationship rule in action.
+To try the main workflow, add pub `10` named The Reg in Waterford, then add user `20` named Alice. Search for `rEg` under Manage Pubs. Record visit `1` for user `20` at pub `10` on `2026-12-01` with a rating of `4`, and open Reports to find Alice's visits. Try deleting pub `10` before and after removing visit `1` to see the relationship rule in action.
 
 ## Build, test, and coverage
 
