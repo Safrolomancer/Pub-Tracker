@@ -69,13 +69,7 @@ internal class VisitMenu(
             return null
         }
 
-        val ratingText = console.prompt("Rating (1–5): ") ?: return null
-        val rating = ratingText.trim().toIntOrNull()
-        if (rating == null) {
-            console.printLine("Rating must be a whole number from 1 to 5.")
-            return null
-        }
-
+        val rating = console.readRating("Rating (1–5): ") ?: return null
         return Visit(id, userId, pubId, date, rating)
     }
 

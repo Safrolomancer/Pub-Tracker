@@ -240,6 +240,29 @@ class ConsoleUITest {
     }
 
     @Test
+    fun minimumRatingReportValidatesInputAndListsMatchingVisits() {
+        val output = runConsole(
+            "4", "5\n1", "0",
+            "1", "1\n10\nThe Reg\nWaterford", "0",
+            "2", "1\n1\nAlice", "0",
+            "3", "1\n1\n1\n10\n2026-12-01\n5", addVisit(2, 1, 10), "1\n3\n1\n10\n2026-12-02\n6", "0",
+            "4", "5\nabc", "5\n0", "5\n6", "5\n4", "5\n5", "0", "0",
+        )
+
+        assertInOrder(
+            output,
+            "--- Visits rated 1 or higher ---\nNo visits found.",
+            "Rating must be a whole number from 1 to 5.",
+            "Rating must be a whole number from 1 to 5.",
+            "Rating must be a whole number from 1 to 5.",
+            "Rating must be a whole number from 1 to 5.",
+            "--- Visits rated 4 or higher ---\n1. User ID: 1, Pub ID: 10, Rating: 5\n2. User ID: 1, Pub ID: 10, Rating: 4",
+            "--- Visits rated 5 or higher ---\n1. User ID: 1, Pub ID: 10, Rating: 5\n\n--- Reports ---",
+            "Goodbye!",
+        )
+    }
+
+    @Test
     fun endOfInputExitsEvenDuringAnOperation() {
         for (output in listOf(runConsole(), runConsole("2"), runConsole("1", "1\n10\nThe Reg"))) {
             assertEquals(1, output.split("Input closed.").size - 1)
